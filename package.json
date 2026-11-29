@@ -1,0 +1,26 @@
+{
+  "name": "papernova",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names web,api \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "npm run dev -w @papernova/web",
+    "dev:api": "npm run dev -w @papernova/api",
+    "dev:ingestion": "npm run dev -w @papernova/ingestion",
+    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build -w @papernova/web && npm run build -w @papernova/api && npm run build -w @papernova/ingestion",
+    "db:generate": "npm run generate -w @papernova/db",
+    "db:migrate:local": "npm run migrate:local -w @papernova/api",
+    "predev:api": "npm run build -w @papernova/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "typescript": "~5.9.3"
+  }
+}
