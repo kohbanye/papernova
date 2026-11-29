@@ -1,5 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+import { LatestFeed } from "./latest-feed"
 import "./index.css"
 
 function App() {
@@ -7,6 +8,7 @@ function App() {
     <main className="mx-auto max-w-3xl px-6 py-20">
       <h1 className="text-4xl font-semibold tracking-tight">PaperNova</h1>
       <p className="mt-4 text-lg text-muted-foreground">Stay ahead of research.</p>
+      <LatestFeed />
     </main>
   )
 }
