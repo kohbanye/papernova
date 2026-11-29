@@ -17,10 +17,15 @@
     "build": "npm run build -w @papernova/web && npm run build -w @papernova/api && npm run build -w @papernova/ingestion",
     "db:generate": "npm run generate -w @papernova/db",
     "db:migrate:local": "npm run migrate:local -w @papernova/api",
-    "predev:api": "npm run build -w @papernova/web"
+    "predev:api": "npm run build -w @papernova/web",
+    "lint": "oxlint --deny-warnings apps packages",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
   },
   "devDependencies": {
     "concurrently": "^9.2.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "typescript": "~5.9.3"
   }
 }

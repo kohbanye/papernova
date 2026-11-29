@@ -4,12 +4,12 @@ Stay ahead of research.
 
 ## 構成
 
-| ディレクトリ | 役割 |
-| --- | --- |
-| `apps/web` | React・Vite・TypeScript。Tailwind CSS と shadcn/ui のコンポーネント追加用設定 |
-| `apps/api` | Hono API Worker。ビルドした Web を Workers Static Assets で配信し、D1 を `DB` にバインド |
-| `apps/ingestion` | 論文収集用の独立した Worker のエントリーポイント |
-| `packages/db` | Drizzle の SQLite スキーマと D1 マイグレーション |
+| ディレクトリ     | 役割                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `apps/web`       | React・Vite・TypeScript。Tailwind CSS と shadcn/ui のコンポーネント追加用設定            |
+| `apps/api`       | Hono API Worker。ビルドした Web を Workers Static Assets で配信し、D1 を `DB` にバインド |
+| `apps/ingestion` | 論文収集用の独立した Worker のエントリーポイント                                         |
+| `packages/db`    | Drizzle の SQLite スキーマと D1 マイグレーション                                         |
 
 ## ローカル開発
 
@@ -27,9 +27,13 @@ npm run dev
 ## 検証
 
 ```bash
+npm run lint
+npm run format:check
 npm run typecheck
 npm run build
 ```
+
+整形を適用するには `npm run format` を実行します。
 
 GitHub Actions でも同じコマンドを実行します。Worker のビルドは Wrangler の dry run です。
 
