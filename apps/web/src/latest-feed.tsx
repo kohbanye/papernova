@@ -16,14 +16,16 @@ interface LatestPage {
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" })
 
-async function fetchLatest(cursor: string | null, signal?: AbortSignal): Promise<LatestPage> {
+const fetchLatest = async (cursor: string | null, signal?: AbortSignal): Promise<LatestPage> => {
   const query = cursor ? "?" + new URLSearchParams({ cursor }) : ""
   const response = await fetch("/api/feed/latest" + query, { signal })
-  if (!response.ok) throw new Error("Could not load papers.")
+  if (!response.ok) {
+    throw new Error("Could not load papers.")
+  }
   return response.json()
 }
 
-export function LatestFeed() {
+export const LatestFeed = () => {
   const [page, setPage] = useState<LatestPage | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -33,15 +35,19 @@ export function LatestFeed() {
     fetchLatest(null, controller.signal)
       .then(setPage)
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true)
+        if (!controller.signal.aborted) {
+          setFailed(true)
+        }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       })
     return () => controller.abort()
   }, [])
 
-  async function loadPage() {
+  const loadPage = async () => {
     setLoading(true)
     setFailed(false)
     try {
@@ -86,11 +92,7 @@ export function LatestFeed() {
           ))}
         </ul>
       )}
-      {loading && !page && (
-        <p role="status" className="mt-4">
-          Loading papers…
-        </p>
-      )}
+      {loading && !page && <output className="mt-4 block">Loading papers…</output>}
       {failed && (
         <p role="alert" className="mt-4">
           Could not load papers.

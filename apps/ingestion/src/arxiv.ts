@@ -14,7 +14,7 @@ interface AtomEntry {
   updated?: string
 }
 
-export async function fetchArxivPapers() {
+export const fetchArxivPapers = async () => {
   const url = new URL("https://export.arxiv.org/api/query")
   url.search = new URLSearchParams({
     search_query: "cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:cs.RO",
@@ -23,17 +23,23 @@ export async function fetchArxivPapers() {
     sortOrder: "descending",
   }).toString()
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
-  if (!response.ok) throw new Error(`arXiv returned HTTP ${response.status}`)
+  if (!response.ok) {
+    throw new Error(`arXiv returned HTTP ${response.status}`)
+  }
 
   const xml = await response.text()
-  if (XMLValidator.validate(xml) !== true) throw new Error("Invalid arXiv Atom response")
+  if (XMLValidator.validate(xml) !== true) {
+    throw new Error("Invalid arXiv Atom response")
+  }
   const { feed } = parser.parse(xml) as { feed?: { entry?: AtomEntry[] } }
-  if (!feed) throw new Error("arXiv response is missing its Atom feed")
+  if (!feed) {
+    throw new Error("arXiv response is missing its Atom feed")
+  }
 
   return (feed.entry ?? []).map(normalizeEntry)
 }
 
-function normalizeEntry(entry: AtomEntry) {
+const normalizeEntry = (entry: AtomEntry) => {
   // The API returns versioned IDs in both the modern and legacy arXiv formats.
   const match =
     /^https?:\/\/(?:export\.)?arxiv\.org\/abs\/(\d{4}\.\d{4,5}|[a-z][\w.-]*\/\d{7})v([1-9]\d*)$/i.exec(

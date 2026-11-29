@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/d1"
 import { fetchArxivPapers } from "./arxiv"
 
 export default {
-  async scheduled(_controller, env) {
+  scheduled: async (_controller, env) => {
     const entries = await fetchArxivPapers()
     const db = drizzle(env.DB)
     for (const entry of entries) {

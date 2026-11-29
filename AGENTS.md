@@ -1,0 +1,6 @@
+# PaperNova
+
+- Keep the README short and in English. Include commands needed to get started and verify changes.
+- Use arrow functions in TypeScript, including React components and Worker handlers.
+- Organize the API by bounded context. Keep domain models independent of Hono, Cloudflare, and Drizzle. Put use cases and their ports in application, D1 implementations in infrastructure, and HTTP mapping in route modules. Wire adapters at the API entry point.
+- Before submitting changes, run lint, formatting checks, type checks, and the build.
