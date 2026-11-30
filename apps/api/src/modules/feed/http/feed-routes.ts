@@ -1,7 +1,8 @@
 import { createFactory } from "hono/factory"
 import { z } from "zod"
 import type { WorkerBindings } from "../../../bindings"
-import type { GetLatestFeed, PaperPosition } from "../application/get-latest-feed"
+import type { GetLatestFeed } from "../application/get-latest-feed"
+import { feedPageSizeSchema, paperPositionSchema } from "../domain/pagination"
 
 export type ResolveLatestFeed = (bindings: WorkerBindings) => GetLatestFeed
 
@@ -14,7 +15,7 @@ const limitSchema = z
   .string()
   .regex(/^\d{1,2}$/)
   .transform(Number)
-  .pipe(z.int().min(1).max(50))
+  .pipe(feedPageSizeSchema)
   .prefault("10")
 
 const cursorSchema = z
@@ -30,9 +31,10 @@ const cursorSchema = z
         return undefined
       }
     },
-    z.tuple([z.int(), z.string().min(1).max(100)]),
+    z.tuple([z.unknown(), z.unknown()]),
   )
-  .transform(([publishedAt, id]): PaperPosition => ({ publishedAt, id }))
+  .transform(([publishedAt, id]) => ({ publishedAt, id }))
+  .pipe(paperPositionSchema)
   .optional()
 
 export const createFeedRoutes = (resolveLatestFeed: ResolveLatestFeed) => {
