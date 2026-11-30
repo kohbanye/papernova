@@ -14,6 +14,8 @@ npm run dev
 
 Open http://localhost:5173. To populate Latest, run `npm run dev:jobs` in another terminal, then run `curl --fail-with-body 'http://localhost:8788/cdn-cgi/local/scheduled?format=json&cron=*/30+*+*+*+*'` and reload the page.
 
+Set `OPENALEX_API_KEY` in `apps/jobs/.dev.vars` to run OpenAlex enrichment locally.
+
 ## Checks
 
 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, and `npm run build`. Use `npm run format` to apply formatting.

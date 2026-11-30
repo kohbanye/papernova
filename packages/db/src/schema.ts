@@ -1,4 +1,4 @@
-import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const papers = sqliteTable(
   "papers",
@@ -52,4 +52,34 @@ export const ingestionState = sqliteTable("ingestion_state", {
   windowEnd: integer("window_end"),
   nextOffset: integer("next_offset").notNull().default(0),
   revision: integer().notNull().default(0),
+})
+
+export const topics = sqliteTable("topics", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+})
+
+export const paperTopics = sqliteTable(
+  "paper_topics",
+  {
+    paperId: text("paper_id")
+      .notNull()
+      .references(() => papers.id, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+    score: real().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.paperId, table.topicId] }),
+    index("paper_topics_topic_idx").on(table.topicId, table.paperId),
+  ],
+)
+
+export const paperOpenAlex = sqliteTable("paper_openalex", {
+  paperId: text("paper_id")
+    .primaryKey()
+    .references(() => papers.id, { onDelete: "cascade" }),
+  workId: text("work_id"),
+  nextCheckAt: integer("next_check_at").notNull(),
 })
