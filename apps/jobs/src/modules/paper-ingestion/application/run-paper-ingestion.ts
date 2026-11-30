@@ -1,3 +1,5 @@
+import type { Paper } from "@papernova/domain/paper"
+
 const minute = 60_000
 const day = 24 * 60 * minute
 const pageSize = 50
@@ -11,38 +13,34 @@ export type IngestionCheckpoint = {
   lastSuccessAt: number | null
 }
 
-export type PreprintPageRequest = {
+export type PaperPageRequest = {
   start: number
   end: number
   offset: number
   limit: number
 }
 
-export type PreprintEntry = {
+export type PaperEntry = Omit<Paper, "id"> & {
   identifier: string
   version: number
-  title: string
-  authors: string[]
-  publishedAt: number
   updatedAt: number
-  sourceUrl: string
   versionUrl: string
 }
 
-export type FetchPreprintPage = (
-  request: PreprintPageRequest,
-) => Promise<{ entries: PreprintEntry[]; hasMore: boolean }>
+export type FetchPaperPage = (
+  request: PaperPageRequest,
+) => Promise<{ entries: PaperEntry[]; hasMore: boolean }>
 
 type Dependencies = {
   readCheckpoint: () => Promise<IngestionCheckpoint>
-  fetchPage: FetchPreprintPage
-  saveEntries: (entries: PreprintEntry[]) => Promise<void>
+  fetchPage: FetchPaperPage
+  saveEntries: (entries: PaperEntry[]) => Promise<void>
   advanceCheckpoint: (checkpoint: IngestionCheckpoint) => Promise<boolean>
   waitBetweenRequests: () => Promise<void>
   now: () => number
 }
 
-export const runPreprintIngestion = async (
+export const runPaperIngestion = async (
   scheduledTime: number,
   dependencies: Dependencies,
   reconcile = false,
@@ -68,7 +66,7 @@ export const runPreprintIngestion = async (
     if (page > 0) {
       await dependencies.waitBetweenRequests()
     }
-    const request: PreprintPageRequest = {
+    const request: PaperPageRequest = {
       start,
       end,
       offset: checkpoint.nextOffset,

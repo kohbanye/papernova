@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser"
-import type { FetchPreprintPage } from "../application/run-preprint-ingestion"
+import type { FetchPaperPage, PaperEntry } from "../application/run-paper-ingestion"
 
 const parser = new XMLParser({
   removeNSPrefix: true,
@@ -18,7 +18,7 @@ type AtomEntry = {
 const arxivMinute = (timestamp: number) =>
   new Date(timestamp).toISOString().slice(0, 16).replace(/[-T:]/g, "")
 
-export const fetchArxivPapers: FetchPreprintPage = async ({ start, end, offset, limit }) => {
+export const fetchArxivPapers: FetchPaperPage = async ({ start, end, offset, limit }) => {
   const url = new URL("https://export.arxiv.org/api/query")
   url.search = new URLSearchParams({
     search_query: `(cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:cs.RO) AND submittedDate:[${arxivMinute(start)} TO ${arxivMinute(end - 60_000)}]`,
@@ -57,7 +57,7 @@ export const fetchArxivPapers: FetchPreprintPage = async ({ start, end, offset, 
   return { entries: entries.map(normalizeEntry), hasMore: offset + entries.length < total }
 }
 
-const normalizeEntry = (entry: AtomEntry) => {
+const normalizeEntry = (entry: AtomEntry): PaperEntry => {
   // The API returns versioned IDs in both the modern and legacy arXiv formats.
   const match =
     /^https?:\/\/(?:export\.)?arxiv\.org\/abs\/(\d{4}\.\d{4,5}|[a-z][\w.-]*\/\d{7})v([1-9]\d*)$/i.exec(
@@ -90,6 +90,7 @@ const normalizeEntry = (entry: AtomEntry) => {
     authors,
     publishedAt,
     updatedAt,
+    publicationType: "preprint",
     sourceUrl,
     versionUrl: `${sourceUrl}v${version}`,
   }

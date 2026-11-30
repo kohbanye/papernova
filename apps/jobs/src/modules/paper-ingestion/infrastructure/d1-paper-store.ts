@@ -2,11 +2,11 @@ import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papern
 import { storedPaperSchema } from "@papernova/contract"
 import { and, eq, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import { type IngestionCheckpoint, type PreprintEntry } from "../application/run-preprint-ingestion"
+import { type IngestionCheckpoint, type PaperEntry } from "../application/run-paper-ingestion"
 
 const batchSize = 14
 
-export const createD1PreprintStore = (
+export const createD1PaperStore = (
   binding: D1Database,
   source: string,
   checkpointSource: string,
@@ -33,7 +33,7 @@ export const createD1PreprintStore = (
     return result.length === 1
   }
 
-  const saveEntries = async (entries: PreprintEntry[]) => {
+  const saveEntries = async (entries: PaperEntry[]) => {
     const records = entries.map((entry) => ({
       ...entry,
       paper: storedPaperSchema.parse({
@@ -41,7 +41,7 @@ export const createD1PreprintStore = (
         title: entry.title,
         authors: entry.authors,
         publishedAt: entry.publishedAt,
-        publicationType: "preprint",
+        publicationType: entry.publicationType,
         sourceUrl: entry.sourceUrl,
       }),
     }))

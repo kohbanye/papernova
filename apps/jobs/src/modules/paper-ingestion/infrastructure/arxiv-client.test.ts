@@ -5,7 +5,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it("provides the canonical and versioned URLs required by the preprint store", async () => {
+it("provides the canonical and versioned URLs required by the paper store", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn(
@@ -38,6 +38,7 @@ it("provides the canonical and versioned URLs required by the preprint store", a
       {
         identifier: "2611.00001",
         version: 2,
+        publicationType: "preprint",
         sourceUrl: "https://arxiv.org/abs/2611.00001",
         versionUrl: "https://arxiv.org/abs/2611.00001v2",
       },

@@ -1,16 +1,16 @@
-import type { runPreprintIngestion } from "../application/run-preprint-ingestion"
-import { resolvePreprintSchedule, type PreprintSchedule } from "../schedules"
+import type { runPaperIngestion } from "../application/run-paper-ingestion"
+import { resolvePaperSchedule, type PaperSchedule } from "../schedules"
 
 type RunIngestion = (
   scheduledTime: number,
-  schedule: PreprintSchedule,
-) => ReturnType<typeof runPreprintIngestion>
+  schedule: PaperSchedule,
+) => ReturnType<typeof runPaperIngestion>
 
-export const runScheduledPreprintIngestion = async (
+export const runScheduledPaperIngestion = async (
   { cron, scheduledTime }: { cron: string; scheduledTime: number },
   runIngestion: RunIngestion,
 ) => {
-  const schedule = resolvePreprintSchedule(cron)
+  const schedule = resolvePaperSchedule(cron)
   const { source, checkpointSource } = schedule
   try {
     const result = await runIngestion(scheduledTime, schedule)
