@@ -12,7 +12,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Open http://localhost:5173. To populate Latest, run `npm run dev:ingestion` in another terminal, then run `curl --fail-with-body http://localhost:8788/__scheduled` and reload the page.
+Open http://localhost:5173. To populate Latest, run `npm run dev:jobs` in another terminal, then run `curl --fail-with-body 'http://localhost:8788/cdn-cgi/local/scheduled?format=json&cron=*/30+*+*+*+*'` and reload the page.
 
 ## Checks
 

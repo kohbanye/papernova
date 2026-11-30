@@ -1,0 +1,24 @@
+{
+  "name": "@papernova/jobs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-rc.7",
+    "@cloudflare/workers-types": "^4",
+    "cf": "1.0.0-rc.6",
+    "vite": "7.3.8"
+  },
+  "dependencies": {
+    "@papernova/contract": "*",
+    "@papernova/db": "*",
+    "@papernova/domain": "*",
+    "drizzle-orm": "^0.45.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}

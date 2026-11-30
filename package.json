@@ -12,16 +12,16 @@
     "dev": "concurrently --kill-others --names web,api \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "npm run dev -w @papernova/web",
     "dev:api": "npm run dev -w @papernova/api",
-    "dev:ingestion": "npm run dev -w @papernova/ingestion",
+    "dev:jobs": "npm run dev -w @papernova/jobs",
     "typecheck": "npm run typecheck --workspaces",
-    "build": "npm run build -w @papernova/web && npm run build -w @papernova/api && npm run build -w @papernova/ingestion",
+    "build": "npm run build -w @papernova/web && npm run build -w @papernova/api && npm run build -w @papernova/jobs",
     "db:generate": "npm run generate -w @papernova/db",
     "db:migrate:local": "npm run migrate:local -w @papernova/api",
     "predev:api": "npm run build -w @papernova/web",
     "lint": "oxlint --deny-warnings apps packages tools",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "test": "npm run test -w @papernova/api && npm run test -w @papernova/web"
+    "test": "npm run test -w @papernova/api && npm run test -w @papernova/web && npm run test -w @papernova/jobs"
   },
   "devDependencies": {
     "concurrently": "^9.2.0",

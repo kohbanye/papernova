@@ -1,5 +1,5 @@
 {
-  "name": "@papernova/paper-contract",
+  "name": "@papernova/contract",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
@@ -7,6 +7,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "@papernova/domain": "*"
   }
 }

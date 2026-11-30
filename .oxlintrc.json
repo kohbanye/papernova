@@ -25,27 +25,7 @@
   },
   "overrides": [
     {
-      "files": ["apps/api/src/**/domain/**/*.ts", "apps/api/src/**/application/**/*.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              "hono",
-              "hono/*",
-              "drizzle-orm",
-              "drizzle-orm/*",
-              "@papernova/db",
-              "cloudflare:*",
-              "**/infrastructure/**",
-              "**/http/**"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/api/src/**/domain/**/*.ts"],
+      "files": ["apps/{api,jobs}/src/**/application/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -59,14 +39,37 @@
               "cloudflare:*",
               "**/infrastructure/**",
               "**/http/**",
-              "**/application/**"
+              "**/triggers/**"
             ]
           }
         ]
       }
     },
     {
-      "files": ["apps/api/src/**/http/**/*.ts"],
+      "files": ["packages/domain/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "hono",
+              "hono/*",
+              "drizzle-orm",
+              "drizzle-orm/*",
+              "@papernova/db",
+              "cloudflare:*",
+              "**/infrastructure/**",
+              "**/http/**",
+              "**/application/**",
+              "**/triggers/**",
+              "@papernova/contract"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/http/**/*.ts", "apps/jobs/src/**/triggers/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -77,12 +80,12 @@
       }
     },
     {
-      "files": ["apps/api/src/**/infrastructure/**/*.ts"],
+      "files": ["apps/{api,jobs}/src/**/infrastructure/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
-            "patterns": ["**/http/**"]
+            "patterns": ["**/http/**", "**/triggers/**"]
           }
         ]
       }

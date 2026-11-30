@@ -1,6 +1,7 @@
 # PaperNova
 
-- Keep the README short and in English. Include commands needed to get started and verify changes.
-- Decode HTTP inputs in route modules and validate domain values with Zod schemas defined in the domain.
-- Organize the API by bounded context under `apps/api/src/modules`. Keep domain models independent of Hono, Cloudflare, and Drizzle. Put use cases and their ports in application, D1 implementations in infrastructure, and HTTP mapping in route modules. Mount feature routers in `app.ts` with `app.route()`. Compose modules in `index.ts` and wire production adapters and request-scoped middleware in each module entry point.
-- Before submitting changes, run lint, formatting checks, type checks, unit tests, and the build.
+- Keep the README short and in English.
+- Organize API and Jobs by feature. Keep use cases and ports in `application`, adapters in `infrastructure`, and HTTP or Cron entry points in `http` or `triggers`. Wire dependencies in `module.ts` and mount Hono feature routers with `app.route()`.
+- Put shared models and Zod business rules in `packages/domain` and boundary schemas in `packages/contract`. Parse incoming data at the boundary. Share infrastructure when apps need the same adapter behavior.
+- Name modules and Workers for their responsibility. Plan for the next known source or trigger with the smallest useful design. Keep provider details in adapters and reuse the use case across triggers. Split Workers when they need to be operated independently.
+- Before submitting, run lint, format checks, type checks, tests, and the build.
