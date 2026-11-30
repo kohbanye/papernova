@@ -2,7 +2,7 @@ import { bindings, defineConfig, triggers } from "cf/config"
 
 export default defineConfig({
   worker: {
-    name: "papernova-ingestion",
+    name: "papernova-jobs",
     compatibilityDate: "2026-11-29",
     entrypoint: "src/index.ts",
     workersDev: false,
