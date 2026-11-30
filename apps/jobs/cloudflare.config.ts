@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config"
+import { paperEnrichmentSchedule } from "./src/modules/paper-enrichment/schedule.ts"
 import { paperSchedules } from "./src/modules/paper-ingestion/schedules.ts"
 
 export default defineConfig({
@@ -11,8 +12,11 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    triggers: Object.keys(paperSchedules).map((schedule) => triggers.scheduled({ schedule })),
+    triggers: [...Object.keys(paperSchedules), paperEnrichmentSchedule].map((schedule) =>
+      triggers.scheduled({ schedule }),
+    ),
     env: {
+      OPENALEX_API_KEY: bindings.secret(),
       DB: bindings.d1({
         name: "papernova",
         id: process.env.PAPERNOVA_D1_ID ?? "00000000-0000-4000-8000-000000000000",
