@@ -40,6 +40,38 @@ const setup = () => {
 }
 
 describe("paper ingestion", () => {
+  it.each([
+    { reconcile: false, failingStep: "fetchPage", lookbackDays: 1 },
+    { reconcile: false, failingStep: "saveEntries", lookbackDays: 1 },
+    { reconcile: true, failingStep: "fetchPage", lookbackDays: 7 },
+    { reconcile: true, failingStep: "saveEntries", lookbackDays: 7 },
+  ] as const)(
+    "keeps the original window when $failingStep fails on the first page (reconcile: $reconcile)",
+    async ({ reconcile, failingStep, lookbackDays }) => {
+      const dependencies = setup()
+      dependencies[failingStep].mockRejectedValueOnce(new Error("First page failure"))
+      const start = cutoff - lookbackDays * day
+
+      await expect(runPaperIngestion(scheduledTime, dependencies, reconcile)).rejects.toThrow(
+        "First page failure",
+      )
+      expect(await dependencies.readCheckpoint()).toMatchObject({
+        windowStart: start,
+        windowEnd: cutoff,
+        nextOffset: 0,
+        lastSuccessAt: null,
+      })
+
+      await runPaperIngestion(scheduledTime + 30 * minute, dependencies, reconcile)
+      expect(dependencies.fetchPage).toHaveBeenNthCalledWith(2, {
+        start,
+        end: cutoff,
+        offset: 0,
+        limit: 50,
+      })
+    },
+  )
+
   it("retries the failed page within the original window", async () => {
     const dependencies = setup()
     dependencies.fetchPage.mockResolvedValueOnce({ entries: [entry], hasMore: true })

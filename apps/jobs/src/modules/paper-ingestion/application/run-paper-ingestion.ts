@@ -63,6 +63,16 @@ export const runPaperIngestion = async (
       break
     }
 
+    if (checkpoint.windowEnd === null) {
+      // Keep the same bounds if the first fetch or save fails.
+      const openedWindow = { ...checkpoint, windowStart: start, windowEnd: end }
+      if (!(await dependencies.advanceCheckpoint(openedWindow))) {
+        checkpoint = await dependencies.readCheckpoint()
+        break
+      }
+      checkpoint = { ...openedWindow, revision: openedWindow.revision + 1 }
+    }
+
     if (page > 0) {
       await dependencies.waitBetweenRequests()
     }
@@ -78,8 +88,6 @@ export const runPaperIngestion = async (
     const nextCheckpoint: IngestionCheckpoint = result.hasMore
       ? {
           ...checkpoint,
-          windowStart: start,
-          windowEnd: end,
           nextOffset: request.offset + result.entries.length,
         }
       : {
