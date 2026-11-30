@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { WorkEntry, WorksPage } from "../application/run-paper-ingestion"
+import type { WorkEntry, WorksPage } from "./ingestion-types"
 
 export type RxivServer = "biorxiv" | "medrxiv"
 

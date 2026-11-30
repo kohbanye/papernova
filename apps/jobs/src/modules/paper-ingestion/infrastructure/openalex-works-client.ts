@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { WorkEntry, WorksPage } from "../application/run-paper-ingestion"
+import type { WorkEntry, WorksPage } from "./ingestion-types"
 
 const locationSchema = z.object({
   landing_page_url: z.string().nullish(),

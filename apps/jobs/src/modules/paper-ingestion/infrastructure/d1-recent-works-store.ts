@@ -8,7 +8,7 @@ import {
 } from "@papernova/db"
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import type { WorkEntry } from "../application/run-paper-ingestion"
+import type { WorkEntry } from "./ingestion-types"
 
 const batchSize = 10
 

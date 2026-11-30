@@ -2,7 +2,7 @@ import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papern
 import { storedPaperSchema } from "@papernova/contract"
 import { and, eq, inArray, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import { type IngestionCheckpoint, type PaperEntry } from "../application/run-paper-ingestion"
+import { type IngestionCheckpoint, type PaperEntry } from "./ingestion-types"
 
 const batchSize = 14
 

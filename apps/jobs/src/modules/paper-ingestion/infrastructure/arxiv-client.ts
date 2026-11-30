@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser"
-import type { FetchPaperPage, PaperEntry } from "../application/run-paper-ingestion"
+import type { FetchPaperPage, PaperEntry } from "./ingestion-types"
 
 const parser = new XMLParser({
   removeNSPrefix: true,

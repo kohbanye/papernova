@@ -1,10 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
-import {
-  ingestRecentWorks,
-  runPaperIngestion,
-  type IngestionCheckpoint,
-  type PaperEntry,
-} from "./run-paper-ingestion"
+import { runPaperIngestion } from "./application/run-paper-ingestion"
+import { createArxivIngestionAdapter } from "./infrastructure/arxiv-ingestion-adapter"
+import type { IngestionCheckpoint, PaperEntry } from "./infrastructure/ingestion-types"
+import { createRecentWorksIngestionAdapter } from "./infrastructure/recent-works-ingestion-adapter"
 
 const scheduledTime = Date.parse("2026-11-30T12:00:00Z")
 const minute = 60_000
@@ -44,6 +42,15 @@ const setup = () => {
   }
 }
 
+const runArxiv = async (time: number, dependencies: ReturnType<typeof setup>) =>
+  runPaperIngestion(await createArxivIngestionAdapter(time, dependencies))
+
+const runRecentWorks = async (
+  time: number,
+  dependencies: Parameters<typeof createRecentWorksIngestionAdapter>[1],
+  repeatCompleted = false,
+) => runPaperIngestion(await createRecentWorksIngestionAdapter(time, dependencies, repeatCompleted))
+
 describe("paper ingestion", () => {
   it.each(["fetchPage", "saveEntries"] as const)(
     "keeps the original window when %s fails on the first page",
@@ -52,9 +59,7 @@ describe("paper ingestion", () => {
       dependencies[failingStep].mockRejectedValueOnce(new Error("First page failure"))
       const start = cutoff - day
 
-      await expect(runPaperIngestion(scheduledTime, dependencies)).rejects.toThrow(
-        "First page failure",
-      )
+      await expect(runArxiv(scheduledTime, dependencies)).rejects.toThrow("First page failure")
       expect(await dependencies.readCheckpoint()).toMatchObject({
         windowStart: start,
         windowEnd: cutoff,
@@ -62,7 +67,7 @@ describe("paper ingestion", () => {
         lastSuccessAt: null,
       })
 
-      await runPaperIngestion(scheduledTime + 30 * minute, dependencies)
+      await runArxiv(scheduledTime + 30 * minute, dependencies)
       expect(dependencies.fetchPage).toHaveBeenNthCalledWith(2, {
         start,
         end: cutoff,
@@ -79,7 +84,7 @@ describe("paper ingestion", () => {
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error("D1 failure"))
 
-    await expect(runPaperIngestion(scheduledTime, dependencies)).rejects.toThrow("D1 failure")
+    await expect(runArxiv(scheduledTime, dependencies)).rejects.toThrow("D1 failure")
     expect(await dependencies.readCheckpoint()).toMatchObject({
       windowStart: cutoff - day,
       windowEnd: cutoff,
@@ -88,7 +93,7 @@ describe("paper ingestion", () => {
     })
 
     const nextTick = scheduledTime + 30 * minute
-    expect(await runPaperIngestion(nextTick, dependencies)).toMatchObject({
+    expect(await runArxiv(nextTick, dependencies)).toMatchObject({
       nextOffset: 0,
       backlogMinutes: 0,
     })
@@ -110,7 +115,7 @@ describe("paper ingestion", () => {
     const dependencies = setup()
     dependencies.fetchPage.mockResolvedValue({ entries: [entry], hasMore: true })
 
-    const result = await runPaperIngestion(scheduledTime, dependencies)
+    const result = await runArxiv(scheduledTime, dependencies)
     expect(result).toMatchObject({ processed: 3, nextOffset: 3, lastSuccessAt: null })
     expect(dependencies.waitBetweenRequests).toHaveBeenCalledTimes(2)
   })
@@ -129,9 +134,9 @@ describe("recent works ingestion", () => {
         .mockResolvedValue(undefined),
       saveCursor: vi.fn(),
     }
-    await expect(ingestRecentWorks(time, dependencies)).rejects.toThrow("D1 failed")
+    await expect(runRecentWorks(time, dependencies)).rejects.toThrow("D1 failed")
     expect(dependencies.saveCursor).not.toHaveBeenCalled()
-    await ingestRecentWorks(time + 300_000, dependencies)
+    await runRecentWorks(time + 300_000, dependencies)
     expect(dependencies.fetchPage.mock.calls).toEqual([
       ["2026-11-28", "2026-11-30", "saved"],
       ["2026-11-28", "2026-11-30", "saved"],
@@ -147,11 +152,11 @@ describe("recent works ingestion", () => {
       saveCursor: vi.fn(),
     }
 
-    await expect(ingestRecentWorks(time, dependencies)).resolves.toEqual({
+    await expect(runRecentWorks(time, dependencies)).resolves.toEqual({
       processed: 0,
       complete: true,
     })
-    await ingestRecentWorks(time + 86_400_000, dependencies)
+    await runRecentWorks(time + 86_400_000, dependencies)
     expect(dependencies.fetchPage).toHaveBeenCalledExactlyOnceWith("2026-11-29", "2026-12-01", "*")
   })
 
@@ -162,7 +167,7 @@ describe("recent works ingestion", () => {
       saveEntries: vi.fn(),
       saveCursor: vi.fn(),
     }
-    await ingestRecentWorks(time, dependencies, true)
+    await runRecentWorks(time, dependencies, true)
     expect(dependencies.fetchPage).toHaveBeenCalledExactlyOnceWith("2026-11-28", "2026-11-30", "*")
     expect(dependencies.saveCursor).toHaveBeenCalledWith("2026-11-30", null, "30")
   })
