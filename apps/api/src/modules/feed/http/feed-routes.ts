@@ -1,9 +1,13 @@
-import { Hono } from "hono"
-import {
-  getLatestFeed,
-  type LatestPaperReader,
-  type PaperPosition,
-} from "../application/get-latest-feed"
+import { createFactory } from "hono/factory"
+import type { WorkerBindings } from "../../../bindings"
+import type { GetLatestFeed, PaperPosition } from "../application/get-latest-feed"
+
+export type ResolveLatestFeed = (bindings: WorkerBindings) => GetLatestFeed
+
+const factory = createFactory<{
+  Bindings: WorkerBindings
+  Variables: { getLatestFeed: GetLatestFeed }
+}>()
 
 const decodeCursor = (value: string): PaperPosition | null => {
   if (!value || value.length > 256) {
@@ -30,9 +34,13 @@ const decodeCursor = (value: string): PaperPosition | null => {
   }
 }
 
-export const createLatestRoute = (createReader: (database: D1Database) => LatestPaperReader) => {
-  const route = new Hono<{ Bindings: { DB: D1Database } }>()
-  route.get("/", async (c) => {
+export const createFeedRoutes = (resolveLatestFeed: ResolveLatestFeed) => {
+  const injectLatestFeed = factory.createMiddleware(async (c, next) => {
+    c.set("getLatestFeed", resolveLatestFeed(c.env))
+    await next()
+  })
+
+  return factory.createApp().get("/latest", injectLatestFeed, async (c) => {
     const size = c.req.query("limit") ?? "10"
     const limit = Number(size)
     if (!/^\d{1,2}$/.test(size) || limit < 1 || limit > 50) {
@@ -45,7 +53,7 @@ export const createLatestRoute = (createReader: (database: D1Database) => Latest
       return c.json({ error: "Invalid cursor" }, 400)
     }
 
-    const { items, nextPosition } = await getLatestFeed(createReader(c.env.DB), {
+    const { items, nextPosition } = await c.var.getLatestFeed({
       limit,
       after: cursor,
     })
@@ -59,5 +67,4 @@ export const createLatestRoute = (createReader: (database: D1Database) => Latest
         : null,
     })
   })
-  return route
 }
