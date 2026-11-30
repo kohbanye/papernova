@@ -1,4 +1,13 @@
-export const recentWorksSchedule = "3,33 * * * *"
+export const recentWorksSchedules = {
+  "3,33 * * * *": "openalex",
+  "10,40 * * * *": "biorxiv",
+  "20,50 * * * *": "medrxiv",
+} as const
+
+export type RecentWorksSource = (typeof recentWorksSchedules)[keyof typeof recentWorksSchedules]
+
+export const resolveRecentWorksSource = (cron: string) =>
+  Object.entries(recentWorksSchedules).find(([expression]) => expression === cron)?.[1]
 
 export const paperSchedules = {
   "*/30 * * * *": { source: "arxiv", checkpointSource: "arxiv" },

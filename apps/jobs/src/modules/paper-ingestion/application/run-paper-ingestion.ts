@@ -45,7 +45,7 @@ export const runPaperIngestion = async (scheduledTime: number, dependencies: Dep
   let checkpoint = await dependencies.readCheckpoint()
   let processed = 0
 
-  for (let page = 0; page < maxPages; page += 1) {
+  for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
     const start = checkpoint.windowStart ?? cutoff - day
     const end = checkpoint.windowEnd ?? Math.min(cutoff, start + day)
     if (start >= end) {
@@ -62,7 +62,7 @@ export const runPaperIngestion = async (scheduledTime: number, dependencies: Dep
       checkpoint = { ...openedWindow, revision: openedWindow.revision + 1 }
     }
 
-    if (page > 0) {
+    if (pageIndex > 0) {
       await dependencies.waitBetweenRequests()
     }
     const request: PaperPageRequest = {
@@ -71,28 +71,34 @@ export const runPaperIngestion = async (scheduledTime: number, dependencies: Dep
       offset: checkpoint.nextOffset,
       limit: pageSize,
     }
-    const result = await dependencies.fetchPage(request)
-    await dependencies.saveEntries(result.entries)
+    const result = await ingestPage(
+      () => dependencies.fetchPage(request),
+      dependencies.saveEntries,
+      async (page) => {
+        const nextCheckpoint: IngestionCheckpoint = page.hasMore
+          ? {
+              ...checkpoint,
+              nextOffset: request.offset + page.entries.length,
+            }
+          : {
+              ...checkpoint,
+              windowStart: end,
+              windowEnd: null,
+              nextOffset: 0,
+              lastSuccessAt: dependencies.now(),
+            }
 
-    const nextCheckpoint: IngestionCheckpoint = result.hasMore
-      ? {
-          ...checkpoint,
-          nextOffset: request.offset + result.entries.length,
-        }
-      : {
-          ...checkpoint,
-          windowStart: end,
-          windowEnd: null,
-          nextOffset: 0,
-          lastSuccessAt: dependencies.now(),
-        }
-
-    if (!(await dependencies.advanceCheckpoint(nextCheckpoint))) {
+        const advanced = await dependencies.advanceCheckpoint(nextCheckpoint)
+        return { advanced, nextCheckpoint }
+      },
+    )
+    if (!result.checkpoint.advanced) {
       checkpoint = await dependencies.readCheckpoint()
       break
     }
+    const { nextCheckpoint } = result.checkpoint
     checkpoint = { ...nextCheckpoint, revision: nextCheckpoint.revision + 1 }
-    processed += result.entries.length
+    processed += result.page.entries.length
   }
 
   return {
@@ -101,4 +107,57 @@ export const runPaperIngestion = async (scheduledTime: number, dependencies: Dep
     lastSuccessAt: checkpoint.lastSuccessAt,
     backlogMinutes: Math.max(0, (cutoff - (checkpoint.windowStart ?? cutoff - day)) / minute),
   }
+}
+
+export type WorkEntry = Omit<Paper, "id"> & {
+  sourceVersion?: { number: number; url: string }
+  arxivId: string | null
+  updatedAt: number
+} & ({ workId: string; doi: string | null } | { workId?: never; doi: string })
+
+export type WorksPage = { entries: WorkEntry[]; nextCursor: string | null }
+
+type DailyScanDependencies = {
+  readCursor: (day: string) => Promise<string | null | undefined>
+  fetchPage: (from: string, through: string, cursor: string) => Promise<WorksPage>
+  saveEntries: (entries: WorkEntry[]) => Promise<void>
+  saveCursor: (
+    day: string,
+    previous: string | null | undefined,
+    cursor: string | null,
+  ) => Promise<void>
+}
+
+const date = (time: number) => new Date(time).toISOString().slice(0, 10)
+
+export const ingestRecentWorks = async (
+  scheduledTime: number,
+  dependencies: DailyScanDependencies,
+  repeatCompleted = false,
+) => {
+  const scanDay = date(scheduledTime)
+  const cursor = await dependencies.readCursor(scanDay)
+  if (cursor === null && !repeatCompleted) {
+    return { processed: 0, complete: true }
+  }
+
+  // Revisit recent publication dates every day to pick up late indexing.
+  const { page } = await ingestPage(
+    () => dependencies.fetchPage(date(scheduledTime - 2 * day), scanDay, cursor ?? "*"),
+    dependencies.saveEntries,
+    ({ nextCursor }) => dependencies.saveCursor(scanDay, cursor, nextCursor),
+  )
+
+  return { processed: page.entries.length, complete: page.nextCursor === null }
+}
+
+const ingestPage = async <Entry, Page extends { entries: Entry[] }, Checkpoint>(
+  fetchPage: () => Promise<Page>,
+  saveEntries: (entries: Entry[]) => Promise<void>,
+  saveCheckpoint: (page: Page) => Promise<Checkpoint>,
+) => {
+  const page = await fetchPage()
+  await saveEntries(page.entries)
+  const checkpoint = await saveCheckpoint(page)
+  return { page, checkpoint }
 }

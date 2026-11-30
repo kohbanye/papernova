@@ -1,10 +1,14 @@
-import { ingestRecentWorks } from "./application/ingest-recent-works"
 import { createD1RecentWorksStore } from "./infrastructure/d1-recent-works-store"
 import { createOpenAlexWorksClient } from "./infrastructure/openalex-works-client"
-import { runPaperIngestion, type FetchPaperPage } from "./application/run-paper-ingestion"
+import {
+  ingestRecentWorks,
+  runPaperIngestion,
+  type FetchPaperPage,
+} from "./application/run-paper-ingestion"
 import { fetchArxivPapers } from "./infrastructure/arxiv-client"
 import { createD1PaperStore } from "./infrastructure/d1-paper-store"
-import type { PaperSchedule } from "./schedules"
+import { createRxivClient } from "./infrastructure/rxiv-client"
+import type { PaperSchedule, RecentWorksSource } from "./schedules"
 
 const sources = {
   arxiv: { fetchPage: fetchArxivPapers, requestIntervalMs: 3_000 },
@@ -29,8 +33,13 @@ export const createPaperIngestionModule =
   }
 
 export const createRecentWorksModule =
-  (database: D1Database, apiKey: string) => (scheduledTime: number) =>
-    ingestRecentWorks(scheduledTime, {
-      ...createD1RecentWorksStore(database),
-      fetchPage: createOpenAlexWorksClient(apiKey),
-    })
+  (database: D1Database, source: RecentWorksSource, apiKey: string) => (scheduledTime: number) =>
+    ingestRecentWorks(
+      scheduledTime,
+      {
+        ...createD1RecentWorksStore(database, source),
+        fetchPage:
+          source === "openalex" ? createOpenAlexWorksClient(apiKey) : createRxivClient(source),
+      },
+      source !== "openalex",
+    )

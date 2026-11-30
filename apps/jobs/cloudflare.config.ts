@@ -1,6 +1,6 @@
 import { bindings, defineConfig, triggers } from "cf/config"
 import { paperEnrichmentSchedule } from "./src/modules/paper-enrichment/schedule.ts"
-import { paperSchedules, recentWorksSchedule } from "./src/modules/paper-ingestion/schedules.ts"
+import { paperSchedules, recentWorksSchedules } from "./src/modules/paper-ingestion/schedules.ts"
 
 export default defineConfig({
   worker: {
@@ -12,9 +12,11 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    triggers: [...Object.keys(paperSchedules), paperEnrichmentSchedule, recentWorksSchedule].map(
-      (schedule) => triggers.scheduled({ schedule }),
-    ),
+    triggers: [
+      ...Object.keys(paperSchedules),
+      paperEnrichmentSchedule,
+      ...Object.keys(recentWorksSchedules),
+    ].map((schedule) => triggers.scheduled({ schedule })),
     env: {
       OPENALEX_API_KEY: bindings.secret(),
       DB: bindings.d1({
