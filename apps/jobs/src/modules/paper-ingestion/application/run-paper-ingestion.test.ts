@@ -40,19 +40,14 @@ const setup = () => {
 }
 
 describe("paper ingestion", () => {
-  it.each([
-    { reconcile: false, failingStep: "fetchPage", lookbackDays: 1 },
-    { reconcile: false, failingStep: "saveEntries", lookbackDays: 1 },
-    { reconcile: true, failingStep: "fetchPage", lookbackDays: 7 },
-    { reconcile: true, failingStep: "saveEntries", lookbackDays: 7 },
-  ] as const)(
-    "keeps the original window when $failingStep fails on the first page (reconcile: $reconcile)",
-    async ({ reconcile, failingStep, lookbackDays }) => {
+  it.each(["fetchPage", "saveEntries"] as const)(
+    "keeps the original window when %s fails on the first page",
+    async (failingStep) => {
       const dependencies = setup()
       dependencies[failingStep].mockRejectedValueOnce(new Error("First page failure"))
-      const start = cutoff - lookbackDays * day
+      const start = cutoff - day
 
-      await expect(runPaperIngestion(scheduledTime, dependencies, reconcile)).rejects.toThrow(
+      await expect(runPaperIngestion(scheduledTime, dependencies)).rejects.toThrow(
         "First page failure",
       )
       expect(await dependencies.readCheckpoint()).toMatchObject({
@@ -62,7 +57,7 @@ describe("paper ingestion", () => {
         lastSuccessAt: null,
       })
 
-      await runPaperIngestion(scheduledTime + 30 * minute, dependencies, reconcile)
+      await runPaperIngestion(scheduledTime + 30 * minute, dependencies)
       expect(dependencies.fetchPage).toHaveBeenNthCalledWith(2, {
         start,
         end: cutoff,
@@ -113,19 +108,5 @@ describe("paper ingestion", () => {
     const result = await runPaperIngestion(scheduledTime, dependencies)
     expect(result).toMatchObject({ processed: 3, nextOffset: 3, lastSuccessAt: null })
     expect(dependencies.waitBetweenRequests).toHaveBeenCalledTimes(2)
-  })
-
-  it("starts reconciliation at most daily and looks back seven days", async () => {
-    const dependencies = setup()
-
-    await runPaperIngestion(scheduledTime, dependencies, true)
-    await runPaperIngestion(scheduledTime + 30 * minute, dependencies, true)
-
-    expect(dependencies.fetchPage).toHaveBeenCalledExactlyOnceWith({
-      start: cutoff - 7 * day,
-      end: cutoff,
-      offset: 0,
-      limit: 50,
-    })
   })
 })

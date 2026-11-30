@@ -1,8 +1,7 @@
-export const recentWorksSchedule = "3-58/5 * * * *"
+export const recentWorksSchedule = "3,33 * * * *"
 
 export const paperSchedules = {
-  "*/30 * * * *": { source: "arxiv", checkpointSource: "arxiv", reconcile: false },
-  "15,45 * * * *": { source: "arxiv", checkpointSource: "arxiv-reconciliation", reconcile: true },
+  "*/30 * * * *": { source: "arxiv", checkpointSource: "arxiv" },
 } as const
 
 export type PaperSchedule = (typeof paperSchedules)[keyof typeof paperSchedules]

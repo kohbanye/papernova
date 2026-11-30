@@ -15,21 +15,17 @@ const sources = {
 
 export const createPaperIngestionModule =
   (database: D1Database) => (scheduledTime: number, schedule: PaperSchedule) => {
-    const { source, checkpointSource, reconcile } = schedule
+    const { source, checkpointSource } = schedule
     const { fetchPage, requestIntervalMs } = sources[source]
 
-    return runPaperIngestion(
-      scheduledTime,
-      {
-        ...createD1PaperStore(database, source, checkpointSource),
-        fetchPage,
-        waitBetweenRequests: async () => {
-          await new Promise<void>((resolve) => setTimeout(resolve, requestIntervalMs))
-        },
-        now: Date.now,
+    return runPaperIngestion(scheduledTime, {
+      ...createD1PaperStore(database, source, checkpointSource),
+      fetchPage,
+      waitBetweenRequests: async () => {
+        await new Promise<void>((resolve) => setTimeout(resolve, requestIntervalMs))
       },
-      reconcile,
-    )
+      now: Date.now,
+    })
   }
 
 export const createRecentWorksModule =

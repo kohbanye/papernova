@@ -40,25 +40,14 @@ type Dependencies = {
   now: () => number
 }
 
-export const runPaperIngestion = async (
-  scheduledTime: number,
-  dependencies: Dependencies,
-  reconcile = false,
-) => {
+export const runPaperIngestion = async (scheduledTime: number, dependencies: Dependencies) => {
   const cutoff = Math.floor((scheduledTime - 30 * minute) / minute) * minute
   let checkpoint = await dependencies.readCheckpoint()
   let processed = 0
 
   for (let page = 0; page < maxPages; page += 1) {
-    if (
-      reconcile &&
-      checkpoint.windowEnd === null &&
-      scheduledTime < (checkpoint.lastSuccessAt ?? 0) + day
-    ) {
-      break
-    }
-    const start = checkpoint.windowStart ?? cutoff - (reconcile ? 7 * day : day)
-    const end = checkpoint.windowEnd ?? (reconcile ? cutoff : Math.min(cutoff, start + day))
+    const start = checkpoint.windowStart ?? cutoff - day
+    const end = checkpoint.windowEnd ?? Math.min(cutoff, start + day)
     if (start >= end) {
       break
     }
@@ -92,7 +81,7 @@ export const runPaperIngestion = async (
         }
       : {
           ...checkpoint,
-          windowStart: reconcile ? null : end,
+          windowStart: end,
           windowEnd: null,
           nextOffset: 0,
           lastSuccessAt: dependencies.now(),
@@ -110,8 +99,6 @@ export const runPaperIngestion = async (
     processed,
     nextOffset: checkpoint.nextOffset,
     lastSuccessAt: checkpoint.lastSuccessAt,
-    backlogMinutes: reconcile
-      ? null
-      : Math.max(0, (cutoff - (checkpoint.windowStart ?? cutoff - day)) / minute),
+    backlogMinutes: Math.max(0, (cutoff - (checkpoint.windowStart ?? cutoff - day)) / minute),
   }
 }
