@@ -22,6 +22,7 @@ jobs:
       cancel-in-progress: false
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      BETTER_AUTH_URL: ${{ vars.BETTER_AUTH_URL }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -59,7 +60,10 @@ jobs:
           terraform -chdir=infra apply -input=false -lock-timeout=2m production.tfplan
           database_id="$(terraform -chdir=infra output -raw d1_database_id)"
           echo "PAPERNOVA_D1_ID=$database_id" >> "$GITHUB_ENV"
-      - run: npm run build
+      - name: Build production Workers
+        run: |
+          node -e 'const url = new URL(process.env.BETTER_AUTH_URL); if (url.protocol !== "https:" || url.origin !== process.env.BETTER_AUTH_URL) throw new Error("Set BETTER_AUTH_URL to the public HTTPS origin without a trailing slash")'
+          npm run build
       - name: Apply production database migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -67,7 +71,20 @@ jobs:
       - name: Deploy API Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npm exec -w @papernova/api -- cf deploy --prebuilt --provision=false
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          : "${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}"
+          : "${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET}"
+          if [[ "${#BETTER_AUTH_SECRET}" -lt 32 ]]; then
+            echo "Set BETTER_AUTH_SECRET to a random secret of at least 32 characters" >&2
+            exit 1
+          fi
+          secrets_file="$(mktemp --suffix=.json)"
+          trap 'rm -f "$secrets_file"' EXIT
+          node -e 'const { BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env; process.stdout.write(JSON.stringify({ BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }))' > "$secrets_file"
+          npm exec -w @papernova/api -- cf deploy --prebuilt --provision=false --secrets-file "$secrets_file"
       - name: Deploy Jobs Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

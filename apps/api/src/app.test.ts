@@ -1,11 +1,18 @@
 import { describe, expect, it, vi } from "vitest"
 import { createApp } from "./app"
+import { createAuthModule } from "./modules/auth/module"
 import type { GetLatestFeed } from "./modules/feed/application/get-latest-feed"
 import { createFeedModule } from "./modules/feed/module"
 
 const setup = () => {
   const getLatestFeed = vi.fn<GetLatestFeed>().mockResolvedValue({ items: [], nextPosition: null })
-  return { app: createApp({ feed: createFeedModule(() => ({ getLatestFeed })) }), getLatestFeed }
+  return {
+    app: createApp({
+      feed: createFeedModule(() => ({ getLatestFeed })),
+      auth: createAuthModule(() => null),
+    }),
+    getLatestFeed,
+  }
 }
 
 describe("GET /api/feed/latest", () => {

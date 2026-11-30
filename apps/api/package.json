@@ -13,7 +13,7 @@
     "@papernova/contract": "*",
     "@papernova/db": "*",
     "@papernova/domain": "*",
-    "better-auth": "^1.4.0",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.0",
     "hono": "^4.11.0",
     "zod": "^4.6.7"

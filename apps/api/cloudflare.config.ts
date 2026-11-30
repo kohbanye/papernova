@@ -11,6 +11,10 @@ export default defineConfig({
       runWorkerFirst: ["/api", "/api/*"],
     },
     env: {
+      BETTER_AUTH_URL: bindings.text(process.env.BETTER_AUTH_URL || "http://localhost:5173"),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      GOOGLE_CLIENT_ID: bindings.secret(),
+      GOOGLE_CLIENT_SECRET: bindings.secret(),
       DB: bindings.d1({
         name: "papernova",
         id: process.env.PAPERNOVA_D1_ID ?? "00000000-0000-4000-8000-000000000000",
