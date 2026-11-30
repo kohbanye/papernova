@@ -17,3 +17,7 @@ Open http://localhost:5173. To populate Latest, run `npm run dev:jobs` in anothe
 ## Checks
 
 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, and `npm run build`. Use `npm run format` to apply formatting.
+
+## Deploy
+
+GitHub Actions deploys both Workers after CI passes on `main`. Set the GitHub variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` with D1 and Workers Scripts edit permissions. Disable Cloudflare Git builds for these Workers to give GitHub Actions sole control of production deployments.

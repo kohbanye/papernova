@@ -13,7 +13,7 @@ export default defineConfig({
     env: {
       DB: bindings.d1({
         name: "papernova",
-        id: "00000000-0000-4000-8000-000000000000",
+        id: process.env.PAPERNOVA_D1_ID ?? "00000000-0000-4000-8000-000000000000",
       }),
     },
   },
