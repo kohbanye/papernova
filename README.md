@@ -16,4 +16,4 @@ Open http://localhost:5173. To populate Latest, run `npm run dev:ingestion` in a
 
 ## Checks
 
-Run `npm run lint`, `npm run format:check`, `npm run typecheck`, and `npm run build`. Use `npm run format` to apply formatting.
+Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, and `npm run build`. Use `npm run format` to apply formatting.
