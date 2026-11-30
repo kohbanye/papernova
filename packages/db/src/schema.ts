@@ -76,10 +76,20 @@ export const paperTopics = sqliteTable(
   ],
 )
 
-export const paperOpenAlex = sqliteTable("paper_openalex", {
-  paperId: text("paper_id")
-    .primaryKey()
-    .references(() => papers.id, { onDelete: "cascade" }),
-  workId: text("work_id"),
-  nextCheckAt: integer("next_check_at").notNull(),
+export const paperOpenAlex = sqliteTable(
+  "paper_openalex",
+  {
+    paperId: text("paper_id")
+      .primaryKey()
+      .references(() => papers.id, { onDelete: "cascade" }),
+    workId: text("work_id"),
+    nextCheckAt: integer("next_check_at").notNull(),
+  },
+  (table) => [index("paper_openalex_work_idx").on(table.workId)],
+)
+
+export const recentWorksScan = sqliteTable("recent_works_scan", {
+  source: text().primaryKey(),
+  day: text().notNull(),
+  cursor: text(),
 })

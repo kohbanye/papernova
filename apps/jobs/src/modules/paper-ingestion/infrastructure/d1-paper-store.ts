@@ -1,6 +1,6 @@
 import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papernova/db"
 import { storedPaperSchema } from "@papernova/contract"
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import { type IngestionCheckpoint, type PaperEntry } from "../application/run-paper-ingestion"
 
@@ -34,10 +34,26 @@ export const createD1PaperStore = (
   }
 
   const saveEntries = async (entries: PaperEntry[]) => {
+    if (!entries.length) {
+      return
+    }
+    const identifiers = await db
+      .select()
+      .from(paperIdentifiers)
+      .where(
+        and(
+          eq(paperIdentifiers.scheme, source),
+          inArray(
+            paperIdentifiers.value,
+            entries.map(({ identifier }) => identifier),
+          ),
+        ),
+      )
+    const paperIds = new Map(identifiers.map(({ value, paperId }) => [value, paperId]))
     const records = entries.map((entry) => ({
       ...entry,
       paper: storedPaperSchema.parse({
-        id: `${source}:${entry.identifier}`,
+        id: paperIds.get(entry.identifier) ?? `${source}:${entry.identifier}`,
         title: entry.title,
         authors: entry.authors,
         publishedAt: entry.publishedAt,

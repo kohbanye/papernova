@@ -1,3 +1,5 @@
+export const recentWorksSchedule = "3-58/5 * * * *"
+
 export const paperSchedules = {
   "*/30 * * * *": { source: "arxiv", checkpointSource: "arxiv", reconcile: false },
   "15,45 * * * *": { source: "arxiv", checkpointSource: "arxiv-reconciliation", reconcile: true },
