@@ -3,14 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8788 --persist-to ../../.wrangler/state --test-scheduled",
-    "build": "wrangler deploy --dry-run --outdir dist",
+    "dev": "cf dev",
+    "build": "cf build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-rc.7",
     "@cloudflare/workers-types": "^4",
-    "wrangler": "^4"
+    "cf": "1.0.0-rc.6",
+    "vite": "7.3.8"
   },
   "dependencies": {
     "@papernova/db": "*",
