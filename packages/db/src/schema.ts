@@ -51,6 +51,8 @@ export const ingestionState = sqliteTable("ingestion_state", {
   windowStart: integer("window_start"),
   windowEnd: integer("window_end"),
   nextOffset: integer("next_offset").notNull().default(0),
+  scanDay: text("scan_day"),
+  nextCursor: text("next_cursor"),
   revision: integer().notNull().default(0),
 })
 
@@ -87,9 +89,3 @@ export const paperOpenAlex = sqliteTable(
   },
   (table) => [index("paper_openalex_work_idx").on(table.workId)],
 )
-
-export const recentWorksScan = sqliteTable("recent_works_scan", {
-  source: text().primaryKey(),
-  day: text().notNull(),
-  cursor: text(),
-})

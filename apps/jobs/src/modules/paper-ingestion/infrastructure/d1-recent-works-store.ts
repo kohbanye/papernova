@@ -4,7 +4,7 @@ import {
   paperOpenAlex,
   papers,
   paperVersions,
-  recentWorksScan,
+  ingestionState,
 } from "@papernova/db"
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
@@ -25,9 +25,9 @@ export const createD1RecentWorksStore = (database: D1Database, source: string) =
 
   const readCursor = async (day: string) => {
     const [scan] = await db
-      .select()
-      .from(recentWorksScan)
-      .where(and(eq(recentWorksScan.source, source), eq(recentWorksScan.day, day)))
+      .select({ cursor: ingestionState.nextCursor })
+      .from(ingestionState)
+      .where(and(eq(ingestionState.source, source), eq(ingestionState.scanDay, day)))
     return scan?.cursor
   }
 
@@ -37,19 +37,19 @@ export const createD1RecentWorksStore = (database: D1Database, source: string) =
     cursor: string | null,
   ) => {
     await db
-      .insert(recentWorksScan)
-      .values({ source, day, cursor })
+      .insert(ingestionState)
+      .values({ source, scanDay: day, nextCursor: cursor })
       .onConflictDoUpdate({
-        target: recentWorksScan.source,
-        set: { day, cursor },
+        target: ingestionState.source,
+        set: { scanDay: day, nextCursor: cursor },
         setWhere:
           previous === undefined
-            ? lt(recentWorksScan.day, day)
+            ? or(isNull(ingestionState.scanDay), lt(ingestionState.scanDay, day))
             : and(
-                eq(recentWorksScan.day, day),
+                eq(ingestionState.scanDay, day),
                 previous === null
-                  ? isNull(recentWorksScan.cursor)
-                  : eq(recentWorksScan.cursor, previous),
+                  ? isNull(ingestionState.nextCursor)
+                  : eq(ingestionState.nextCursor, previous),
               ),
       })
   }

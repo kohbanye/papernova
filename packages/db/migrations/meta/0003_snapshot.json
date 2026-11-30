@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c7bbfa44-5440-432d-93cb-81bd60716cf3",
+  "id": "f5839462-2805-4f59-8d98-e8ba410100af",
   "prevId": "060d8d3d-361d-44ce-a83f-b1eadcdb2ec9",
   "tables": {
     "ingestion_state": {
@@ -42,6 +42,20 @@
           "notNull": true,
           "autoincrement": false,
           "default": 0
+        },
+        "scan_day": {
+          "name": "scan_day",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "next_cursor": {
+          "name": "next_cursor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "revision": {
           "name": "revision",
@@ -378,37 +392,6 @@
           "isUnique": false
         }
       },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "recent_works_scan": {
-      "name": "recent_works_scan",
-      "columns": {
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "day": {
-          "name": "day",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "cursor": {
-          "name": "cursor",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
