@@ -22,6 +22,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.3
+          terraform_wrapper: false
+      - run: terraform -chdir=infra fmt -check
+      - run: terraform -chdir=infra init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra validate
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -39,11 +46,32 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Ensure the production database exists
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.3
+          terraform_wrapper: false
+      - name: Apply production infrastructure
         env:
+          TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          database_id="$(node tools/ensure-d1.mjs)"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN}"
+          : "${TF_STATE_BUCKET:?Set TF_STATE_BUCKET}"
+          : "${AWS_ACCESS_KEY_ID:?Set R2_ACCESS_KEY_ID}"
+          : "${AWS_SECRET_ACCESS_KEY:?Set R2_SECRET_ACCESS_KEY}"
+          backend_config="$RUNNER_TEMP/papernova.tfbackend"
+          cat > "$backend_config" <<EOF
+          bucket = "$TF_STATE_BUCKET"
+          endpoints = { s3 = "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" }
+          EOF
+          terraform -chdir=infra init -input=false -lockfile=readonly -backend-config="$backend_config"
+          terraform -chdir=infra plan -input=false -lock-timeout=2m -out=production.tfplan
+          terraform -chdir=infra apply -input=false -lock-timeout=2m production.tfplan
+          database_id="$(terraform -chdir=infra output -raw d1_database_id)"
           echo "PAPERNOVA_D1_ID=$database_id" >> "$GITHUB_ENV"
       - run: npm run build
       - name: Apply production database migrations

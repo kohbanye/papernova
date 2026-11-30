@@ -5,3 +5,8 @@ dist/
 .env*
 .dev.vars*
 coverage/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
