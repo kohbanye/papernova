@@ -11,5 +11,6 @@
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.0"
-  }
+  },
+  "exports": "./src/schema.ts"
 }

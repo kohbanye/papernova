@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["oxc", "typescript", "unicorn", "react", "jsx-a11y"],
+  "jsPlugins": ["./tools/oxlint-plugin.mjs"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "curly": ["error", "all"],
+    "eqeqeq": "error",
+    "papernova/arrow-functions": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "fixStyle": "inline-type-imports"
+      }
+    ],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "react/exhaustive-deps": "error",
+    "react/rules-of-hooks": "error",
+    "react/react-in-jsx-scope": "off"
+  },
+  "overrides": [
+    {
+      "files": ["apps/api/src/**/domain/**/*.ts", "apps/api/src/**/application/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "hono",
+              "hono/*",
+              "drizzle-orm",
+              "drizzle-orm/*",
+              "@papernova/db",
+              "cloudflare:*",
+              "**/infrastructure/**",
+              "**/http/**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "hono",
+              "hono/*",
+              "drizzle-orm",
+              "drizzle-orm/*",
+              "@papernova/db",
+              "cloudflare:*",
+              "**/infrastructure/**",
+              "**/http/**",
+              "**/application/**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/http/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": ["drizzle-orm", "drizzle-orm/*", "@papernova/db", "**/infrastructure/**"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/infrastructure/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": ["**/http/**"]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": false,
+  "arrowParens": "always",
+  "printWidth": 100,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "all",
   "sortPackageJson": false,
   "ignorePatterns": ["package-lock.json", "packages/db/migrations/**"]
 }
