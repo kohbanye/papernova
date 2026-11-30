@@ -10,8 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@papernova/db": "*",
     "@papernova/contract": "*",
+    "@papernova/db": "*",
+    "@papernova/domain": "*",
     "better-auth": "^1.4.0",
     "drizzle-orm": "^0.45.0",
     "hono": "^4.11.0",

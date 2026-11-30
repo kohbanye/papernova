@@ -1,0 +1,14 @@
+{
+  "name": "@papernova/domain",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./paper": "./src/paper/entities/paper.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { feedPageSizeSchema, paperPositionSchema } from "../domain/pagination"
-import type { Paper } from "../domain/paper"
+import type { Paper } from "@papernova/domain/paper"
 import { createGetLatestFeed, type LatestPaperReader } from "./get-latest-feed"
 
 const paper = {
