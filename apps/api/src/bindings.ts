@@ -1,3 +1,3 @@
-export interface WorkerBindings {
+export type WorkerBindings = {
   DB: D1Database
 }

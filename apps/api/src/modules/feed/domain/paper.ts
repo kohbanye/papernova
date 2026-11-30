@@ -1,4 +1,4 @@
-export interface Paper {
+export type Paper = {
   id: string
   title: string
   authors: string[]

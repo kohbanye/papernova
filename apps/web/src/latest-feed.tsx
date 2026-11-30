@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-interface Paper {
+type Paper = {
   id: string
   title: string
   authors: string[]
@@ -9,7 +9,7 @@ interface Paper {
   sourceUrl: string
 }
 
-interface LatestPage {
+type LatestPage = {
   items: Paper[]
   nextCursor: string | null
 }

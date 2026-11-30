@@ -6,7 +6,7 @@ const parser = new XMLParser({
   isArray: (name) => name === "entry" || name === "author",
 })
 
-interface AtomEntry {
+type AtomEntry = {
   id?: string
   title?: string
   author?: { name?: string }[]

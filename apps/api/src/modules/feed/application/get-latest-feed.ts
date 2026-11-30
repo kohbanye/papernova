@@ -2,7 +2,7 @@ import type { Paper } from "../domain/paper"
 
 export type PaperPosition = Pick<Paper, "publishedAt" | "id">
 
-export interface LatestPaperQuery {
+export type LatestPaperQuery = {
   limit: number
   after?: PaperPosition
 }
