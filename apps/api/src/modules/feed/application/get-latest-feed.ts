@@ -1,4 +1,4 @@
-import { paperPositionOf, type FeedPageSize, type PaperPosition } from "../domain/pagination"
+import { paperPositionOf, type FeedPageSize, type PaperPosition } from "@papernova/domain/feed"
 import type { Paper } from "@papernova/domain/paper"
 
 type GetLatestFeedInput = { limit: FeedPageSize; after?: PaperPosition }

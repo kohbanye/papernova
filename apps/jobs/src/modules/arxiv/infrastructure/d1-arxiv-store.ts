@@ -2,12 +2,12 @@ import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papern
 import { storedPaperSchema } from "@papernova/contract"
 import { and, eq, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import { type ArxivCheckpoint, type ArxivEntry } from "./run-arxiv-ingestion"
+import { type ArxivCheckpoint, type ArxivEntry } from "../application/run-arxiv-ingestion"
 
 const source = "arxiv"
 const batchSize = 14
 
-export const createArxivStore = (binding: D1Database, checkpointSource: string) => {
+export const createD1ArxivStore = (binding: D1Database, checkpointSource: string) => {
   const db = drizzle(binding)
 
   const readCheckpoint = async (): Promise<ArxivCheckpoint> => {

@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./paper": "./src/paper/entities/paper.ts"
+    "./paper": "./src/paper/entities/paper.ts",
+    "./feed": "./src/feed/value-objects/pagination.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

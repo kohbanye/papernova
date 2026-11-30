@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { paperPositionSchema } from "../domain/pagination"
+import { paperPositionSchema } from "@papernova/domain/feed"
 import { cursorSchema, encodeCursor } from "./cursor"
 
 describe("feed cursors", () => {

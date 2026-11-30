@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { feedPageSizeSchema, paperPositionSchema } from "../domain/pagination"
+import { feedPageSizeSchema, paperPositionSchema } from "@papernova/domain/feed"
 import type { Paper } from "@papernova/domain/paper"
 import { createGetLatestFeed, type LatestPaperReader } from "./get-latest-feed"
 

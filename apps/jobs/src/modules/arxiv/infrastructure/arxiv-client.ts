@@ -1,4 +1,5 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser"
+import type { FetchArxivPage } from "../application/run-arxiv-ingestion"
 
 const parser = new XMLParser({
   removeNSPrefix: true,
@@ -14,17 +15,10 @@ type AtomEntry = {
   updated?: string
 }
 
-export type ArxivPageRequest = {
-  start: number
-  end: number
-  offset: number
-  limit: number
-}
-
 const arxivMinute = (timestamp: number) =>
   new Date(timestamp).toISOString().slice(0, 16).replace(/[-T:]/g, "")
 
-export const fetchArxivPapers = async ({ start, end, offset, limit }: ArxivPageRequest) => {
+export const fetchArxivPapers: FetchArxivPage = async ({ start, end, offset, limit }) => {
   const url = new URL("https://export.arxiv.org/api/query")
   url.search = new URLSearchParams({
     search_query: `(cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:cs.RO) AND submittedDate:[${arxivMinute(start)} TO ${arxivMinute(end - 60_000)}]`,

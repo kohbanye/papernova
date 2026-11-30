@@ -1,7 +1,7 @@
 import { createFactory } from "hono/factory"
 import { z } from "zod"
 import type { GetLatestFeed } from "../application/get-latest-feed"
-import { feedPageSizeSchema, feedPageSize } from "../domain/pagination"
+import { feedPageSizeSchema, feedPageSize } from "@papernova/domain/feed"
 import { cursorSchema, encodeCursor } from "./cursor"
 
 export type FeedDependencies = { getLatestFeed: GetLatestFeed }

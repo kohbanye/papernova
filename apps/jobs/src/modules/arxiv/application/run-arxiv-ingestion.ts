@@ -1,9 +1,9 @@
-import { type ArxivPageRequest, type fetchArxivPapers } from "./arxiv"
-
 const minute = 60_000
 const day = 24 * 60 * minute
 const pageSize = 50
 const maxPages = 3
+
+export type ArxivCheckpointSource = "arxiv" | "arxiv-reconciliation"
 
 export type ArxivCheckpoint = {
   windowStart: number | null
@@ -13,12 +13,30 @@ export type ArxivCheckpoint = {
   lastSuccessAt: number | null
 }
 
-type FetchPage = typeof fetchArxivPapers
-export type ArxivEntry = Awaited<ReturnType<FetchPage>>["entries"][number]
+export type ArxivPageRequest = {
+  start: number
+  end: number
+  offset: number
+  limit: number
+}
+
+export type ArxivEntry = {
+  identifier: string
+  version: number
+  title: string
+  authors: string[]
+  publishedAt: number
+  updatedAt: number
+  sourceUrl: string
+}
+
+export type FetchArxivPage = (
+  request: ArxivPageRequest,
+) => Promise<{ entries: ArxivEntry[]; hasMore: boolean }>
 
 type Dependencies = {
   readCheckpoint: () => Promise<ArxivCheckpoint>
-  fetchPage: FetchPage
+  fetchPage: FetchArxivPage
   saveEntries: (entries: ArxivEntry[]) => Promise<void>
   advanceCheckpoint: (checkpoint: ArxivCheckpoint) => Promise<boolean>
   waitBetweenRequests: () => Promise<void>

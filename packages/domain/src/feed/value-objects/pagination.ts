@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { paperSchema, type Paper } from "@papernova/domain/paper"
+import { paperSchema, type Paper } from "../../paper/entities/paper"
 
 export const feedPageSize = { min: 1, max: 50, default: 10 } as const
 

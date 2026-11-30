@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { paperPositionSchema, type PaperPosition } from "../domain/pagination"
+import { paperPositionSchema, type PaperPosition } from "@papernova/domain/feed"
 
 const cursorPrefix = "v1."
 // Leave room for Base64 and JSON escaping a 100-code-unit paper ID.
