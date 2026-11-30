@@ -1,7 +1,9 @@
-import type { FeedPageSize, PaperPosition } from "../domain/pagination"
+import { paperPositionOf, type FeedPageSize, type PaperPosition } from "../domain/pagination"
 import type { Paper } from "../domain/paper"
 
-export type LatestPaperQuery = {
+type GetLatestFeedInput = { limit: FeedPageSize; after?: PaperPosition }
+
+type LatestPaperQuery = {
   limit: number
   after?: PaperPosition
 }
@@ -11,14 +13,13 @@ export type LatestPaperReader = (query: LatestPaperQuery) => Promise<Paper[]>
 
 export const createGetLatestFeed =
   (readPapers: LatestPaperReader) =>
-  async ({ limit, after }: LatestPaperQuery & { limit: FeedPageSize }) => {
+  async ({ limit, after }: GetLatestFeedInput) => {
     const rows = await readPapers({ limit: limit + 1, after })
     const items = rows.slice(0, limit)
     const last = items.at(-1)
     return {
       items,
-      nextPosition:
-        rows.length > limit && last ? { publishedAt: last.publishedAt, id: last.id } : null,
+      nextPosition: rows.length > limit && last ? paperPositionOf(last) : null,
     }
   }
 

@@ -1,7 +1,13 @@
 import { z } from "zod"
-import { paperSchema } from "./paper"
+import { paperSchema, type Paper } from "./paper"
 
-export const feedPageSizeSchema = z.int().min(1).max(50).brand<"FeedPageSize">()
+export const feedPageSize = { min: 1, max: 50, default: 10 } as const
+
+export const feedPageSizeSchema = z
+  .int()
+  .min(feedPageSize.min)
+  .max(feedPageSize.max)
+  .brand<"FeedPageSize">()
 
 export const paperPositionSchema = paperSchema
   .pick({ publishedAt: true, id: true })
@@ -9,3 +15,5 @@ export const paperPositionSchema = paperSchema
 
 export type FeedPageSize = z.infer<typeof feedPageSizeSchema>
 export type PaperPosition = z.infer<typeof paperPositionSchema>
+
+export const paperPositionOf = (paper: Paper): PaperPosition => paperPositionSchema.parse(paper)

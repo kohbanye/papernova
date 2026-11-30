@@ -1,10 +1,12 @@
 import { Hono } from "hono"
 import type { WorkerBindings } from "./bindings"
-import { createFeedRoutes, type ResolveLatestFeed } from "./modules/feed/http/feed-routes"
+import type { createFeedModule } from "./modules/feed/module"
 
-export const createApp = (resolveLatestFeed: ResolveLatestFeed) =>
+type AppModules = { feed: ReturnType<typeof createFeedModule> }
+
+export const createApp = ({ feed }: AppModules) =>
   new Hono<{ Bindings: WorkerBindings }>()
     .basePath("/api")
     .get("/health", (c) => c.json({ status: "ok" }))
-    .route("/feed", createFeedRoutes(resolveLatestFeed))
+    .route("/feed", feed)
     .notFound((c) => c.json({ error: "Not found" }, 404))

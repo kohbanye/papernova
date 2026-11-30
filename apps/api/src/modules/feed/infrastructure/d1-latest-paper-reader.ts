@@ -4,10 +4,9 @@ import { drizzle } from "drizzle-orm/d1"
 import type { LatestPaperReader } from "../application/get-latest-feed"
 import { paperSchema } from "../domain/paper"
 
-export const createD1LatestPaperReader =
-  (database: D1Database): LatestPaperReader =>
-  async ({ limit, after }) => {
-    const db = drizzle(database)
+export const createD1LatestPaperReader = (database: D1Database): LatestPaperReader => {
+  const db = drizzle(database)
+  return async ({ limit, after }) => {
     const rows = await db
       .select({
         id: papers.id,
@@ -30,3 +29,4 @@ export const createD1LatestPaperReader =
 
     return rows.map((row) => paperSchema.parse(row))
   }
+}

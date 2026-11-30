@@ -75,6 +75,17 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/api/src/**/infrastructure/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": ["**/http/**"]
+          }
+        ]
+      }
     }
   ]
 }
