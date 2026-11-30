@@ -1,11 +1,13 @@
 export const paperSchedules = {
-  "*/30 * * * *": { source: "arxiv", checkpointSource: "arxiv", reconcile: false },
-  "15,45 * * * *": { source: "arxiv", checkpointSource: "arxiv-reconciliation", reconcile: true },
+  "*/30 * * * *": "arxiv",
+  "3,33 * * * *": "openalex",
+  "10,40 * * * *": "biorxiv",
+  "20,50 * * * *": "medrxiv",
 } as const
 
-export type PaperSchedule = (typeof paperSchedules)[keyof typeof paperSchedules]
+export type PaperSource = (typeof paperSchedules)[keyof typeof paperSchedules]
 
-export const resolvePaperSchedule = (cron: string): PaperSchedule => {
+export const resolvePaperSource = (cron: string): PaperSource => {
   const expression = cron || "*/30 * * * *"
   const schedule = Object.entries(paperSchedules).find(([key]) => key === expression)
   if (!schedule) {

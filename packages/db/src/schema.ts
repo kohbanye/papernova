@@ -51,6 +51,8 @@ export const ingestionState = sqliteTable("ingestion_state", {
   windowStart: integer("window_start"),
   windowEnd: integer("window_end"),
   nextOffset: integer("next_offset").notNull().default(0),
+  scanDay: text("scan_day"),
+  nextCursor: text("next_cursor"),
   revision: integer().notNull().default(0),
 })
 
@@ -76,10 +78,14 @@ export const paperTopics = sqliteTable(
   ],
 )
 
-export const paperOpenAlex = sqliteTable("paper_openalex", {
-  paperId: text("paper_id")
-    .primaryKey()
-    .references(() => papers.id, { onDelete: "cascade" }),
-  workId: text("work_id"),
-  nextCheckAt: integer("next_check_at").notNull(),
-})
+export const paperOpenAlex = sqliteTable(
+  "paper_openalex",
+  {
+    paperId: text("paper_id")
+      .primaryKey()
+      .references(() => papers.id, { onDelete: "cascade" }),
+    workId: text("work_id"),
+    nextCheckAt: integer("next_check_at").notNull(),
+  },
+  (table) => [index("paper_openalex_work_idx").on(table.workId)],
+)

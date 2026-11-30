@@ -1,22 +1,17 @@
-import type { runPaperIngestion } from "../application/run-paper-ingestion"
-import { resolvePaperSchedule, type PaperSchedule } from "../schedules"
+import type { PaperSource } from "../schedules"
 
-type RunIngestion = (
-  scheduledTime: number,
-  schedule: PaperSchedule,
-) => ReturnType<typeof runPaperIngestion>
+type RunIngestion = (scheduledTime: number, source: PaperSource) => Promise<{ processed: number }>
 
 export const runScheduledPaperIngestion = async (
-  { cron, scheduledTime }: { cron: string; scheduledTime: number },
+  scheduledTime: number,
+  source: PaperSource,
   runIngestion: RunIngestion,
 ) => {
-  const schedule = resolvePaperSchedule(cron)
-  const { source, checkpointSource } = schedule
   try {
-    const result = await runIngestion(scheduledTime, schedule)
-    console.log(`${source}_ingestion_finished`, { source: checkpointSource, ...result })
+    const result = await runIngestion(scheduledTime, source)
+    console.log(`${source}_ingestion_finished`, { source, ...result })
   } catch (error) {
-    console.error(`${source}_ingestion_failed`, { source: checkpointSource, scheduledTime, error })
+    console.error(`${source}_ingestion_failed`, { source, scheduledTime, error })
     throw error
   }
 }
