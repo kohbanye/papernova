@@ -47,5 +47,9 @@ export const paperVersions = sqliteTable(
 
 export const ingestionState = sqliteTable("ingestion_state", {
   source: text().primaryKey(),
-  lastSuccessAt: integer("last_success_at").notNull(),
+  lastSuccessAt: integer("last_success_at"),
+  windowStart: integer("window_start"),
+  windowEnd: integer("window_end"),
+  nextOffset: integer("next_offset").notNull().default(0),
+  revision: integer().notNull().default(0),
 })

@@ -21,7 +21,7 @@
     "lint": "oxlint --deny-warnings apps packages tools",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "test": "npm run test -w @papernova/api && npm run test -w @papernova/web"
+    "test": "npm run test -w @papernova/api && npm run test -w @papernova/web && npm run test -w @papernova/ingestion"
   },
   "devDependencies": {
     "concurrently": "^9.2.0",
