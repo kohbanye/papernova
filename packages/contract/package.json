@@ -1,5 +1,5 @@
 {
-  "name": "@papernova/paper-contract",
+  "name": "@papernova/contract",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",

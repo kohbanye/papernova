@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@papernova/db": "*",
-    "@papernova/paper-contract": "*",
+    "@papernova/contract": "*",
     "drizzle-orm": "^0.45.0",
     "fast-xml-parser": "^5.12.1"
   }

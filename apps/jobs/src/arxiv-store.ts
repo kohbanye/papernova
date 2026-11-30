@@ -1,5 +1,5 @@
 import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papernova/db"
-import { storedPaperSchema } from "@papernova/paper-contract"
+import { storedPaperSchema } from "@papernova/contract"
 import { and, eq, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import { type ArxivCheckpoint, type ArxivEntry } from "./run-arxiv-ingestion"
