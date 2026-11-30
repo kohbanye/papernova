@@ -2,12 +2,13 @@ import { papers } from "@papernova/db"
 import { and, desc, eq, lt, or } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import type { LatestPaperReader } from "../application/get-latest-feed"
+import { paperSchema } from "../domain/paper"
 
 export const createD1LatestPaperReader =
   (database: D1Database): LatestPaperReader =>
-  ({ limit, after }) => {
+  async ({ limit, after }) => {
     const db = drizzle(database)
-    return db
+    const rows = await db
       .select({
         id: papers.id,
         title: papers.title,
@@ -26,4 +27,6 @@ export const createD1LatestPaperReader =
       )
       .orderBy(desc(papers.publishedAt), desc(papers.id))
       .limit(limit)
+
+    return rows.map((row) => paperSchema.parse(row))
   }
