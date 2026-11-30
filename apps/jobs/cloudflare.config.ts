@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config"
+import { preprintSchedules } from "./src/modules/preprint-ingestion/schedules.ts"
 
 export default defineConfig({
   worker: {
@@ -10,14 +11,7 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    triggers: [
-      triggers.scheduled({
-        schedule: "*/30 * * * *",
-      }),
-      triggers.scheduled({
-        schedule: "15,45 * * * *",
-      }),
-    ],
+    triggers: Object.keys(preprintSchedules).map((schedule) => triggers.scheduled({ schedule })),
     env: {
       DB: bindings.d1({
         name: "papernova",

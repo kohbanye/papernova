@@ -2,15 +2,18 @@ import { ingestionState, paperIdentifiers, papers, paperVersions } from "@papern
 import { storedPaperSchema } from "@papernova/contract"
 import { and, eq, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import { type ArxivCheckpoint, type ArxivEntry } from "../application/run-arxiv-ingestion"
+import { type IngestionCheckpoint, type PreprintEntry } from "../application/run-preprint-ingestion"
 
-const source = "arxiv"
 const batchSize = 14
 
-export const createD1ArxivStore = (binding: D1Database, checkpointSource: string) => {
+export const createD1PreprintStore = (
+  binding: D1Database,
+  source: string,
+  checkpointSource: string,
+) => {
   const db = drizzle(binding)
 
-  const readCheckpoint = async (): Promise<ArxivCheckpoint> => {
+  const readCheckpoint = async (): Promise<IngestionCheckpoint> => {
     await db.insert(ingestionState).values({ source: checkpointSource }).onConflictDoNothing()
     const [checkpoint] = await db
       .select()
@@ -19,7 +22,7 @@ export const createD1ArxivStore = (binding: D1Database, checkpointSource: string
     return checkpoint
   }
 
-  const advanceCheckpoint = async ({ revision, ...checkpoint }: ArxivCheckpoint) => {
+  const advanceCheckpoint = async ({ revision, ...checkpoint }: IngestionCheckpoint) => {
     const result = await db
       .update(ingestionState)
       .set({ ...checkpoint, revision: revision + 1 })
@@ -30,11 +33,11 @@ export const createD1ArxivStore = (binding: D1Database, checkpointSource: string
     return result.length === 1
   }
 
-  const saveEntries = async (entries: ArxivEntry[]) => {
+  const saveEntries = async (entries: PreprintEntry[]) => {
     const records = entries.map((entry) => ({
       ...entry,
       paper: storedPaperSchema.parse({
-        id: `arxiv:${entry.identifier}`,
+        id: `${source}:${entry.identifier}`,
         title: entry.title,
         authors: entry.authors,
         publishedAt: entry.publishedAt,
@@ -72,11 +75,11 @@ export const createD1ArxivStore = (binding: D1Database, checkpointSource: string
         db
           .insert(paperVersions)
           .values(
-            batch.map(({ paper, version, sourceUrl, updatedAt }) => ({
+            batch.map(({ paper, version, versionUrl, updatedAt }) => ({
               paperId: paper.id,
               source,
               version,
-              url: `${sourceUrl}v${version}`,
+              url: versionUrl,
               updatedAt,
             })),
           )

@@ -1,6 +1,7 @@
-import { createArxivModule } from "./modules/arxiv/module"
-import { runScheduledArxivIngestion } from "./modules/arxiv/triggers/scheduled"
+import { createPreprintIngestionModule } from "./modules/preprint-ingestion/module"
+import { runScheduledPreprintIngestion } from "./modules/preprint-ingestion/triggers/scheduled"
 
 export default {
-  scheduled: (controller, env) => runScheduledArxivIngestion(controller, createArxivModule(env.DB)),
+  scheduled: (controller, env) =>
+    runScheduledPreprintIngestion(controller, createPreprintIngestionModule(env.DB)),
 } satisfies ExportedHandler<{ DB: D1Database }>

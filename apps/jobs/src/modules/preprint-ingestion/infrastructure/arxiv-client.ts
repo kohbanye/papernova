@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser"
-import type { FetchArxivPage } from "../application/run-arxiv-ingestion"
+import type { FetchPreprintPage } from "../application/run-preprint-ingestion"
 
 const parser = new XMLParser({
   removeNSPrefix: true,
@@ -18,7 +18,7 @@ type AtomEntry = {
 const arxivMinute = (timestamp: number) =>
   new Date(timestamp).toISOString().slice(0, 16).replace(/[-T:]/g, "")
 
-export const fetchArxivPapers: FetchArxivPage = async ({ start, end, offset, limit }) => {
+export const fetchArxivPapers: FetchPreprintPage = async ({ start, end, offset, limit }) => {
   const url = new URL("https://export.arxiv.org/api/query")
   url.search = new URLSearchParams({
     search_query: `(cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:cs.RO) AND submittedDate:[${arxivMinute(start)} TO ${arxivMinute(end - 60_000)}]`,
@@ -83,5 +83,14 @@ const normalizeEntry = (entry: AtomEntry) => {
 
   const identifier = match[1]
   const sourceUrl = `https://arxiv.org/abs/${identifier}`
-  return { identifier, version, title, authors, publishedAt, updatedAt, sourceUrl }
+  return {
+    identifier,
+    version,
+    title,
+    authors,
+    publishedAt,
+    updatedAt,
+    sourceUrl,
+    versionUrl: `${sourceUrl}v${version}`,
+  }
 }

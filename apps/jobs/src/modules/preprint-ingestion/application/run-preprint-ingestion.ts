@@ -3,9 +3,7 @@ const day = 24 * 60 * minute
 const pageSize = 50
 const maxPages = 3
 
-export type ArxivCheckpointSource = "arxiv" | "arxiv-reconciliation"
-
-export type ArxivCheckpoint = {
+export type IngestionCheckpoint = {
   windowStart: number | null
   windowEnd: number | null
   nextOffset: number
@@ -13,14 +11,14 @@ export type ArxivCheckpoint = {
   lastSuccessAt: number | null
 }
 
-export type ArxivPageRequest = {
+export type PreprintPageRequest = {
   start: number
   end: number
   offset: number
   limit: number
 }
 
-export type ArxivEntry = {
+export type PreprintEntry = {
   identifier: string
   version: number
   title: string
@@ -28,22 +26,23 @@ export type ArxivEntry = {
   publishedAt: number
   updatedAt: number
   sourceUrl: string
+  versionUrl: string
 }
 
-export type FetchArxivPage = (
-  request: ArxivPageRequest,
-) => Promise<{ entries: ArxivEntry[]; hasMore: boolean }>
+export type FetchPreprintPage = (
+  request: PreprintPageRequest,
+) => Promise<{ entries: PreprintEntry[]; hasMore: boolean }>
 
 type Dependencies = {
-  readCheckpoint: () => Promise<ArxivCheckpoint>
-  fetchPage: FetchArxivPage
-  saveEntries: (entries: ArxivEntry[]) => Promise<void>
-  advanceCheckpoint: (checkpoint: ArxivCheckpoint) => Promise<boolean>
+  readCheckpoint: () => Promise<IngestionCheckpoint>
+  fetchPage: FetchPreprintPage
+  saveEntries: (entries: PreprintEntry[]) => Promise<void>
+  advanceCheckpoint: (checkpoint: IngestionCheckpoint) => Promise<boolean>
   waitBetweenRequests: () => Promise<void>
   now: () => number
 }
 
-export const runArxivIngestion = async (
+export const runPreprintIngestion = async (
   scheduledTime: number,
   dependencies: Dependencies,
   reconcile = false,
@@ -69,11 +68,16 @@ export const runArxivIngestion = async (
     if (page > 0) {
       await dependencies.waitBetweenRequests()
     }
-    const request: ArxivPageRequest = { start, end, offset: checkpoint.nextOffset, limit: pageSize }
+    const request: PreprintPageRequest = {
+      start,
+      end,
+      offset: checkpoint.nextOffset,
+      limit: pageSize,
+    }
     const result = await dependencies.fetchPage(request)
     await dependencies.saveEntries(result.entries)
 
-    const nextCheckpoint: ArxivCheckpoint = result.hasMore
+    const nextCheckpoint: IngestionCheckpoint = result.hasMore
       ? {
           ...checkpoint,
           windowStart: start,
