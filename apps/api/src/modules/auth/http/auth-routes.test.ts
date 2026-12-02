@@ -8,7 +8,7 @@ it("passes the original request and session cookies through the auth handler", a
         headers: { "Set-Cookie": "session=example; HttpOnly; Secure" },
       }),
   )
-  const app = createAuthRoutes(() => ({ handle, googleEnabled: true }))
+  const app = createAuthRoutes(() => ({ handle }))
   const request = new Request("https://example.com/sign-out", {
     method: "POST",
     headers: { Cookie: "session=example" },
@@ -21,6 +21,6 @@ it("passes the original request and session cookies through the auth handler", a
 
 it("keeps auth unavailable when its runtime configuration is missing", async () => {
   const app = createAuthRoutes(() => null)
-  expect(await (await app.request("/options")).json()).toEqual({ enabled: false, google: false })
+  expect(await (await app.request("/options")).json()).toEqual({ enabled: false })
   expect((await app.request("/get-session")).status).toBe(503)
 })

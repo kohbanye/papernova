@@ -7,7 +7,7 @@ type AuthOptions = {
   database: D1Database
   baseURL: string
   secret: string
-  google?: { clientId: string; clientSecret: string }
+  google: { clientId: string; clientSecret: string }
 }
 
 export const createBetterAuth = ({ database, baseURL, secret, google }: AuthOptions) =>
@@ -26,9 +26,17 @@ export const createBetterAuth = ({ database, baseURL, secret, google }: AuthOpti
         rateLimit: authRateLimits,
       },
     }),
-    emailAndPassword: { enabled: true, minPasswordLength: 12 },
+    emailAndPassword: { enabled: false },
+    disabledPaths: [
+      "/sign-up/email",
+      "/sign-in/email",
+      "/change-password",
+      "/request-password-reset",
+      "/reset-password",
+      "/verify-password",
+    ],
     account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
-    socialProviders: google ? { google } : {},
+    socialProviders: { google },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     rateLimit: { enabled: true, storage: "database" },
   })
