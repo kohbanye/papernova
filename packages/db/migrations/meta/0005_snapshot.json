@@ -694,8 +694,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "user_interests": {
-      "name": "user_interests",
+    "user_topics": {
+      "name": "user_topics",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -714,9 +714,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "user_interests_user_id_users_id_fk": {
-          "name": "user_interests_user_id_users_id_fk",
-          "tableFrom": "user_interests",
+        "user_topics_user_id_users_id_fk": {
+          "name": "user_topics_user_id_users_id_fk",
+          "tableFrom": "user_topics",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -727,9 +727,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "user_interests_topic_id_topics_id_fk": {
-          "name": "user_interests_topic_id_topics_id_fk",
-          "tableFrom": "user_interests",
+        "user_topics_topic_id_topics_id_fk": {
+          "name": "user_topics_topic_id_topics_id_fk",
+          "tableFrom": "user_topics",
           "tableTo": "topics",
           "columnsFrom": [
             "topic_id"
@@ -742,12 +742,12 @@
         }
       },
       "compositePrimaryKeys": {
-        "user_interests_user_id_topic_id_pk": {
+        "user_topics_user_id_topic_id_pk": {
           "columns": [
             "user_id",
             "topic_id"
           ],
-          "name": "user_interests_user_id_topic_id_pk"
+          "name": "user_topics_user_id_topic_id_pk"
         }
       },
       "uniqueConstraints": {},

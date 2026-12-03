@@ -170,8 +170,8 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   lastRequest: integer("last_request").notNull(),
 })
 
-export const userInterests = sqliteTable(
-  "user_interests",
+export const userTopics = sqliteTable(
+  "user_topics",
   {
     userId: text("user_id")
       .notNull()

@@ -1,4 +1,4 @@
-CREATE TABLE `user_interests` (
+CREATE TABLE `user_topics` (
 	`user_id` text NOT NULL,
 	`topic_id` text NOT NULL,
 	PRIMARY KEY(`user_id`, `topic_id`),

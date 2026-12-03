@@ -1,4 +1,4 @@
-import { topics, userInterests } from "@papernova/db"
+import { topics, userTopics } from "@papernova/db"
 import { eq, inArray } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import type { InterestStore } from "../application/interests"
@@ -14,14 +14,14 @@ export const createD1InterestStore = (database: D1Database): InterestStore => {
     getTopicIds: async (userId) =>
       (
         await db
-          .select({ topicId: userInterests.topicId })
-          .from(userInterests)
-          .where(eq(userInterests.userId, userId))
+          .select({ topicId: userTopics.topicId })
+          .from(userTopics)
+          .where(eq(userTopics.userId, userId))
       ).map(({ topicId }) => topicId),
     replaceTopicIds: async (userId, topicIds) => {
       await db.batch([
-        db.delete(userInterests).where(eq(userInterests.userId, userId)),
-        db.insert(userInterests).values(topicIds.map((topicId) => ({ userId, topicId }))),
+        db.delete(userTopics).where(eq(userTopics.userId, userId)),
+        db.insert(userTopics).values(topicIds.map((topicId) => ({ userId, topicId }))),
       ])
     },
   }
