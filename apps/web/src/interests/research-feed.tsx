@@ -1,7 +1,7 @@
 import { interestCatalogSchema, interestsSchema } from "@papernova/contract"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { LatestFeed } from "../latest-feed"
+import { ResearchPaperFeeds } from "./research-paper-feeds"
 import { InterestPicker } from "./interest-picker"
 
 export const ResearchFeed = ({ userId }: { userId: string }) => {
@@ -95,7 +95,9 @@ export const ResearchFeed = ({ userId }: { userId: string }) => {
           Edit research interests
         </button>
       )}
-      {onboarded && <LatestFeed />}
+      {onboarded && (
+        <ResearchPaperFeeds userId={userId} interestKeys={selection.data.interestKeys} />
+      )}
     </>
   )
 }

@@ -68,6 +68,7 @@ export const ingestionState = sqliteTable("ingestion_state", {
 export const topics = sqliteTable("topics", {
   id: text().primaryKey(),
   name: text().notNull(),
+  description: text(),
 })
 
 export const paperTopics = sqliteTable(
@@ -191,4 +192,58 @@ export const userInterests = sqliteTable(
       .references(() => interests.key),
   },
   (table) => [primaryKey({ columns: [table.userId, table.interestKey] })],
+)
+
+export const interestEmbeddings = sqliteTable(
+  "interest_embeddings",
+  {
+    interestKey: text("interest_key")
+      .notNull()
+      .references(() => interests.key, { onDelete: "cascade" }),
+    model: text().notNull(),
+    input: text().notNull(),
+    vector: text({ mode: "json" }).$type<number[]>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.interestKey, table.model] })],
+)
+
+export const paperEmbeddings = sqliteTable("paper_embeddings", {
+  paperId: text("paper_id")
+    .primaryKey()
+    .references(() => papers.id, { onDelete: "cascade" }),
+  model: text().notNull(),
+  input: text().notNull(),
+  vector: text({ mode: "json" }).$type<number[]>().notNull(),
+  catalogVersion: text("catalog_version").notNull(),
+  classifiedAt: integer("classified_at").notNull(),
+})
+
+export const paperInterests = sqliteTable(
+  "paper_interests",
+  {
+    paperId: text("paper_id")
+      .notNull()
+      .references(() => paperEmbeddings.paperId, { onDelete: "cascade" }),
+    interestKey: text("interest_key")
+      .notNull()
+      .references(() => interests.key),
+    score: real().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.paperId, table.interestKey] }),
+    index("paper_interests_interest_idx").on(table.interestKey, table.paperId),
+  ],
+)
+
+export const interestOpenAlexTopics = sqliteTable(
+  "interest_openalex_topics",
+  {
+    interestKey: text("interest_key")
+      .notNull()
+      .references(() => interests.key, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+  },
+  (table) => [primaryKey({ columns: [table.interestKey, table.topicId] })],
 )
