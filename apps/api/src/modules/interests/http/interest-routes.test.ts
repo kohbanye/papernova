@@ -40,12 +40,11 @@ it("requires sign-in for interest reads and writes", async () => {
   expect(saveInterestKeys).not.toHaveBeenCalled()
 })
 
-it("reads and replaces interests for the session user", async () => {
-  const { app, patch, getInterestKeys, saveInterestKeys } = setup("session-user")
-  const response = await app.request("/me/interests")
-  expect(response.headers.get("Cache-Control")).toBe("no-store")
+it("lists the shared catalog without requiring a session", async () => {
+  const { app, getInterestKeys } = setup(null)
+  const response = await app.request("/interests")
+  expect(response.status).toBe(200)
   expect(await response.json()).toEqual({
-    interestKeys: ["robotics"],
     researchAreas: [
       {
         key: "robotics",
@@ -59,6 +58,14 @@ it("reads and replaces interests for the session user", async () => {
       },
     ],
   })
+  expect(getInterestKeys).not.toHaveBeenCalled()
+})
+
+it("reads and replaces interests for the session user", async () => {
+  const { app, patch, getInterestKeys, saveInterestKeys } = setup("session-user")
+  const response = await app.request("/me/interests")
+  expect(response.headers.get("Cache-Control")).toBe("no-store")
+  expect(await response.json()).toEqual({ interestKeys: ["robotics"] })
   expect(getInterestKeys).toHaveBeenCalledExactlyOnceWith("session-user")
 
   expect((await patch(["robotics", "robot-learning"])).status).toBe(200)

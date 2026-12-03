@@ -23,8 +23,12 @@ export const createInterestRoutes = (
   })
 
   return new Hono<InterestBindings>()
+    .get("/interests", async (c) => {
+      c.header("Cache-Control", "no-store")
+      return c.json({ researchAreas: await resolve(c.env).listResearchAreas() })
+    })
     .get("/me/interests", requireUser, async (c) =>
-      c.json(await resolve(c.env).getPreferences(c.var.userId)),
+      c.json({ interestKeys: await resolve(c.env).getInterestKeys(c.var.userId) }),
     )
     .patch("/me/interests", requireUser, async (c) => {
       if (

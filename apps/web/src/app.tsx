@@ -10,7 +10,7 @@ export const App = () => {
       <h1 className="text-4xl font-semibold tracking-tight">PaperNova</h1>
       <p className="mt-4 text-lg text-muted-foreground">Stay ahead of research.</p>
       <AccountPanel />
-      {!isPending && session && <ResearchFeed key={session.user.id} />}
+      {!isPending && session && <ResearchFeed key={session.user.id} userId={session.user.id} />}
     </main>
   )
 }

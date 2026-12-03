@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
+import { renderWithQueryClient } from "./test/render-with-query-client"
 import { App } from "./app"
 import { authClient } from "./auth/auth-client"
 
@@ -27,7 +28,7 @@ it("shows login and never loads Latest for a signed-out visitor", () => {
   const fetchMock = vi.fn()
   vi.stubGlobal("fetch", fetchMock)
 
-  render(<App />)
+  renderWithQueryClient(<App />)
 
   expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDefined()
   expect(screen.queryByRole("heading", { name: "Latest" })).toBeNull()
@@ -62,9 +63,9 @@ it.each([false, true])(
     })
     const fetchMock = vi
       .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ interestKeys: [] }))
       .mockResolvedValueOnce(
         Response.json({
-          interestKeys: [],
           researchAreas: [
             {
               key: "robotics",
@@ -83,11 +84,11 @@ it.each([false, true])(
       .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     vi.stubGlobal("fetch", fetchMock)
 
-    render(<App />)
+    renderWithQueryClient(<App />)
 
     const area = await screen.findByRole("checkbox", { name: "Robotics" })
     expect(screen.queryByRole("heading", { name: "Latest" })).toBeNull()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
     fireEvent.click(area)
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
 
@@ -99,7 +100,7 @@ it.each([false, true])(
     fireEvent.click(screen.getByRole("button", { name: "View feed" }))
 
     await screen.findByText("No papers yet.")
-    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/me/interests", {
+    expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/me/interests", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ interestKeys }),

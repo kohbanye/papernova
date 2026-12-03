@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
+import { renderWithQueryClient } from "../test/render-with-query-client"
 import { ResearchFeed } from "./research-feed"
 
 const robotics = {
@@ -26,7 +27,7 @@ afterEach(() => {
 it("keeps the loaded papers and cursor when cancelling interest edits", async () => {
   const fetchMock = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json({ interestKeys: ["robotics"], researchAreas: [robotics] }))
+    .mockResolvedValueOnce(Response.json({ interestKeys: ["robotics"] }))
     .mockResolvedValueOnce(Response.json({ items: [paper], nextCursor: "page-2" }))
     .mockResolvedValueOnce(
       Response.json({
@@ -34,13 +35,15 @@ it("keeps the loaded papers and cursor when cancelling interest edits", async ()
         nextCursor: "page-3",
       }),
     )
+    .mockResolvedValueOnce(Response.json({ researchAreas: [robotics] }))
   vi.stubGlobal("fetch", fetchMock)
 
-  render(<ResearchFeed />)
+  renderWithQueryClient(<ResearchFeed userId="test-user" />)
 
   fireEvent.click(await screen.findByRole("button", { name: "Load more" }))
   await screen.findByRole("link", { name: "Second paper" })
   fireEvent.click(screen.getByRole("button", { name: "Edit research interests" }))
+  await screen.findByRole("checkbox", { name: "Robotics" })
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
 
   expect(screen.getByRole("link", { name: "Second paper" })).toBeDefined()
@@ -49,23 +52,23 @@ it("keeps the loaded papers and cursor when cancelling interest edits", async ()
     "/api/me/interests",
     "/api/feed/latest",
     "/api/feed/latest?cursor=page-2",
+    "/api/interests",
   ])
 })
 
 it("reloads a stale catalog and keeps the parts of the draft that still apply", async () => {
   const fetchMock = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json({ interestKeys: [], researchAreas: [robotics] }))
+    .mockResolvedValueOnce(Response.json({ interestKeys: [] }))
+    .mockResolvedValueOnce(Response.json({ researchAreas: [robotics] }))
     .mockResolvedValueOnce(new Response(null, { status: 400 }))
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(
-      Response.json({ interestKeys: [], researchAreas: [{ ...robotics, themes: [] }] }),
-    )
+    .mockResolvedValueOnce(Response.json({ researchAreas: [{ ...robotics, themes: [] }] }))
     .mockResolvedValueOnce(Response.json({ interestKeys: ["robotics"] }))
     .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
   vi.stubGlobal("fetch", fetchMock)
 
-  render(<ResearchFeed />)
+  renderWithQueryClient(<ResearchFeed userId="test-user" />)
 
   fireEvent.click(await screen.findByRole("checkbox", { name: "Robotics" }))
   fireEvent.click(screen.getByRole("button", { name: "Next" }))
@@ -93,15 +96,16 @@ it("reloads a stale catalog and keeps the parts of the draft that still apply", 
 it("offers to reload when the catalog is initially empty", async () => {
   const fetchMock = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json({ interestKeys: [], researchAreas: [] }))
-    .mockResolvedValueOnce(Response.json({ interestKeys: [], researchAreas: [robotics] }))
+    .mockResolvedValueOnce(Response.json({ interestKeys: [] }))
+    .mockResolvedValueOnce(Response.json({ researchAreas: [] }))
+    .mockResolvedValueOnce(Response.json({ researchAreas: [robotics] }))
   vi.stubGlobal("fetch", fetchMock)
 
-  render(<ResearchFeed />)
+  renderWithQueryClient(<ResearchFeed userId="test-user" />)
 
   await screen.findByText("Research areas are currently unavailable.")
   fireEvent.click(screen.getByRole("button", { name: "Reload research areas" }))
 
   await screen.findByRole("checkbox", { name: "Robotics" })
-  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(fetchMock).toHaveBeenCalledTimes(3)
 })

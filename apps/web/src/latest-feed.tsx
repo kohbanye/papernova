@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useInfiniteQuery } from "@tanstack/react-query"
 
 type Paper = {
   id: string
@@ -26,40 +26,19 @@ const fetchLatest = async (cursor: string | null, signal?: AbortSignal): Promise
 }
 
 export const LatestFeed = () => {
-  const [page, setPage] = useState<LatestPage | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchLatest(null, controller.signal)
-      .then(setPage)
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setFailed(true)
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      })
-    return () => controller.abort()
-  }, [])
-
-  const loadPage = async () => {
-    setLoading(true)
-    setFailed(false)
-    try {
-      const next = await fetchLatest(page?.nextCursor ?? null)
-      setPage((current) => ({
-        items: [...(current?.items ?? []), ...next.items],
-        nextCursor: next.nextCursor,
-      }))
-    } catch {
-      setFailed(true)
-    } finally {
-      setLoading(false)
+  const feed = useInfiniteQuery({
+    queryKey: ["latest-feed"],
+    queryFn: ({ pageParam, signal }) => fetchLatest(pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    gcTime: 0,
+  })
+  const papers = feed.data?.pages.flatMap(({ items }) => items)
+  const loadPage = () => {
+    if (feed.data) {
+      void feed.fetchNextPage()
+    } else {
+      void feed.refetch()
     }
   }
 
@@ -68,10 +47,10 @@ export const LatestFeed = () => {
       <h2 id="latest-title" className="text-2xl font-semibold">
         Latest
       </h2>
-      {page?.items.length === 0 && <p className="mt-4 text-muted-foreground">No papers yet.</p>}
-      {page && page.items.length > 0 && (
+      {papers?.length === 0 && <p className="mt-4 text-muted-foreground">No papers yet.</p>}
+      {papers && papers.length > 0 && (
         <ul className="mt-4 space-y-4">
-          {page.items.map((paper) => (
+          {papers.map((paper) => (
             <li key={paper.id}>
               <article className="rounded-lg border border-neutral-200 p-5">
                 <p className="text-sm text-muted-foreground">
@@ -92,20 +71,20 @@ export const LatestFeed = () => {
           ))}
         </ul>
       )}
-      {loading && !page && <output className="mt-4 block">Loading papers…</output>}
-      {failed && (
+      {feed.isPending && <output className="mt-4 block">Loading papers…</output>}
+      {feed.isError && (
         <p role="alert" className="mt-4">
           Could not load papers.
         </p>
       )}
-      {(failed || page?.nextCursor) && (
+      {(feed.isError || feed.hasNextPage) && (
         <button
           type="button"
-          disabled={loading}
+          disabled={feed.isFetching}
           onClick={loadPage}
           className="mt-5 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-50"
         >
-          {loading ? "Loading…" : failed ? "Try again" : "Load more"}
+          {feed.isFetching ? "Loading…" : feed.isError ? "Try again" : "Load more"}
         </button>
       )}
     </section>

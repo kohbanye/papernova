@@ -1,10 +1,10 @@
-import { interestsSchema, type InterestPreferences } from "@papernova/contract"
+import { interestsSchema, type InterestCatalog } from "@papernova/contract"
 import { useState } from "react"
 
 type InterestPickerProps = {
   initialInterestKeys: string[]
-  researchAreas: InterestPreferences["researchAreas"]
-  refreshCatalog: () => Promise<InterestPreferences["researchAreas"]>
+  researchAreas: InterestCatalog["researchAreas"]
+  refreshCatalog: () => Promise<InterestCatalog["researchAreas"]>
   onCancel?: () => void
   onSave: (interestKeys: string[]) => void
 }

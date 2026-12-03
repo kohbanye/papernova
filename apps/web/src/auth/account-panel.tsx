@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { authClient } from "./auth-client"
 
 type AuthOptions = { enabled: boolean }
@@ -8,32 +9,22 @@ const buttonClass =
 
 export const AccountPanel = () => {
   const { data: session, isPending, refetch } = authClient.useSession()
-  const [options, setOptions] = useState<AuthOptions | null>(null)
+  const options = useQuery({
+    queryKey: ["auth-options"],
+    queryFn: async ({ signal }): Promise<AuthOptions> => {
+      const response = await fetch("/api/auth/options", { signal })
+      if (!response.ok) {
+        throw new Error("Could not load authentication options")
+      }
+      return response.json()
+    },
+  })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(() =>
     new URLSearchParams(window.location.search).has("error")
       ? "Could not sign in with Google. Please try again."
       : "",
   )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const loadOptions = async () => {
-      try {
-        const response = await fetch("/api/auth/options", { signal: controller.signal })
-        if (!response.ok) {
-          throw new Error("Could not load authentication options")
-        }
-        setOptions((await response.json()) as AuthOptions)
-      } catch {
-        if (!controller.signal.aborted) {
-          setOptions({ enabled: false })
-        }
-      }
-    }
-    void loadOptions()
-    return () => controller.abort()
-  }, [])
 
   const signInWithGoogle = async () => {
     setPending(true)
@@ -71,11 +62,11 @@ export const AccountPanel = () => {
     }
   }
 
-  if (!options || isPending) {
+  if (options.isPending || isPending) {
     return null
   }
 
-  if (!options.enabled) {
+  if (!options.data?.enabled) {
     return <p className="mt-6 text-sm text-muted-foreground">Sign-in is currently unavailable.</p>
   }
 
