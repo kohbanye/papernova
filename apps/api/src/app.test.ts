@@ -3,6 +3,7 @@ import { createApp } from "./app"
 import { createAuthModule } from "./modules/auth/module"
 import type { GetLatestFeed } from "./modules/feed/application/get-latest-feed"
 import { createFeedModule } from "./modules/feed/module"
+import { createInterestModule } from "./modules/interests/module"
 
 const setup = () => {
   const getLatestFeed = vi.fn<GetLatestFeed>().mockResolvedValue({ items: [], nextPosition: null })
@@ -10,6 +11,7 @@ const setup = () => {
     app: createApp({
       feed: createFeedModule(() => ({ getLatestFeed })),
       auth: createAuthModule(() => null),
+      interests: createInterestModule(async () => null),
     }),
     getLatestFeed,
   }

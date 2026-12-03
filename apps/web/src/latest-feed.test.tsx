@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { renderWithQueryClient } from "./test/render-with-query-client"
 import { LatestFeed } from "./latest-feed"
 
 const paper = {
@@ -31,7 +32,7 @@ describe("LatestFeed", () => {
       )
     vi.stubGlobal("fetch", fetchMock)
 
-    render(<LatestFeed />)
+    renderWithQueryClient(<LatestFeed />)
 
     expect(screen.getByRole("status").textContent).toBe("Loading papers…")
     const firstLink = await screen.findByRole("link", { name: "First paper" })
@@ -54,7 +55,7 @@ describe("LatestFeed", () => {
       .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     vi.stubGlobal("fetch", fetchMock)
 
-    render(<LatestFeed />)
+    renderWithQueryClient(<LatestFeed />)
 
     expect((await screen.findByRole("alert")).textContent).toBe("Could not load papers.")
     fireEvent.click(screen.getByRole("button", { name: "Try again" }))

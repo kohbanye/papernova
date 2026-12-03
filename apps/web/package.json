@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@papernova/contract": "*",
+    "@tanstack/react-query": "^5.108.4",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

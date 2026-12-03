@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { renderWithQueryClient } from "../test/render-with-query-client"
 import { AccountPanel } from "./account-panel"
 import { authClient } from "./auth-client"
 
@@ -38,7 +39,7 @@ describe("AccountPanel", () => {
   it("shows when sign-in is unavailable", async () => {
     fetchOptions.mockResolvedValue(Response.json({ enabled: false }))
 
-    render(<AccountPanel />)
+    renderWithQueryClient(<AccountPanel />)
 
     await screen.findByText("Sign-in is currently unavailable.")
     expect(screen.queryByRole("button")).toBeNull()
@@ -54,7 +55,7 @@ describe("AccountPanel", () => {
     })
     vi.mocked(authClient.signIn.social).mockReturnValue(request)
 
-    render(<AccountPanel />)
+    renderWithQueryClient(<AccountPanel />)
 
     const button = await screen.findByRole<HTMLButtonElement>("button", {
       name: "Continue with Google",
@@ -100,7 +101,7 @@ describe("AccountPanel", () => {
     })
     vi.mocked(authClient.signOut).mockResolvedValue({ data: { success: true }, error: null })
 
-    render(<AccountPanel />)
+    renderWithQueryClient(<AccountPanel />)
 
     const button = await screen.findByRole("button", { name: "Sign out" })
     expect(screen.getByText("Ada")).toBeDefined()
