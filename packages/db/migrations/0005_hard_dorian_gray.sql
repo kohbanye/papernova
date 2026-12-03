@@ -1,0 +1,58 @@
+CREATE TABLE `interests` (
+	`key` text PRIMARY KEY NOT NULL,
+	`label` text NOT NULL,
+	`description` text NOT NULL,
+	`parent_key` text,
+	`sort_order` integer DEFAULT 0 NOT NULL,
+	`active` integer DEFAULT true NOT NULL,
+	FOREIGN KEY (`parent_key`) REFERENCES `interests`(`key`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+CREATE TABLE `user_interests` (
+	`user_id` text NOT NULL,
+	`interest_key` text NOT NULL,
+	PRIMARY KEY(`user_id`, `interest_key`),
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`interest_key`) REFERENCES `interests`(`key`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+INSERT INTO `interests` (`key`, `label`, `description`, `parent_key`, `sort_order`) VALUES
+  ('nlp', 'Natural language processing', 'Computational methods for understanding and generating human language.', NULL, 1),
+  ('llm-reasoning', 'LLM reasoning', 'Reasoning, planning, and problem solving with large language models.', 'nlp', 1),
+  ('llm-agents', 'AI agents', 'Language model agents that plan tasks, use tools, and interact with environments.', 'nlp', 2),
+  ('retrieval-augmented-generation', 'Search and RAG', 'Information retrieval and retrieval-augmented generation for language tasks.', 'nlp', 3),
+  ('machine-translation', 'Machine translation', 'Automatic translation across languages.', 'nlp', 4),
+  ('computer-vision', 'Computer vision', 'Methods for interpreting and generating visual data.', NULL, 2),
+  ('image-generation', 'Image and video generation', 'Generative models for images, animation, and video.', 'computer-vision', 1),
+  ('visual-recognition', 'Visual recognition', 'Detection, classification, segmentation, and recognition in visual data.', 'computer-vision', 2),
+  ('3d-vision', '3D vision', 'Three-dimensional reconstruction, geometry, and scene understanding.', 'computer-vision', 3),
+  ('vision-language', 'Vision-language models', 'Multimodal models connecting images or video with natural language.', 'computer-vision', 4),
+  ('machine-learning', 'Machine learning', 'Algorithms and methods for learning from data.', NULL, 3),
+  ('reinforcement-learning', 'Reinforcement learning', 'Learning policies and decision-making from interaction and rewards.', 'machine-learning', 1),
+  ('representation-learning', 'Representation learning', 'Learning representations from supervised or unlabeled data.', 'machine-learning', 2),
+  ('model-efficiency', 'Model efficiency', 'Efficient training, inference, compression, and deployment of models.', 'machine-learning', 3),
+  ('interpretability', 'Interpretability', 'Understanding model behavior, representations, and predictions.', 'machine-learning', 4),
+  ('robotics', 'Robotics', 'Design, perception, and control of robots.', NULL, 4),
+  ('robot-learning', 'Robot learning', 'Methods for learning robotic behavior from data and interaction.', 'robotics', 1),
+  ('robot-manipulation', 'Manipulation', 'Robotic grasping, dexterity, and interaction with objects.', 'robotics', 2),
+  ('robot-navigation', 'Navigation and planning', 'Robot motion planning, localization, and navigation.', 'robotics', 3),
+  ('computer-systems', 'Computer systems', 'Architecture, infrastructure, and operation of computing systems.', NULL, 5),
+  ('distributed-systems', 'Distributed systems', 'Distributed computing, coordination, scalability, and reliability.', 'computer-systems', 1),
+  ('databases', 'Databases', 'Data management, storage engines, query processing, and indexing.', 'computer-systems', 2),
+  ('security-privacy', 'Security and privacy', 'Security and privacy of computer systems, software, and data.', 'computer-systems', 3),
+  ('mathematics', 'Mathematics and statistics', 'Mathematical theory, modeling, and statistical methods.', NULL, 6),
+  ('optimization', 'Optimization', 'Mathematical optimization, algorithms, and convergence analysis.', 'mathematics', 1),
+  ('probability-statistics', 'Probability and statistics', 'Probability theory, stochastic processes, and statistical inference.', 'mathematics', 2),
+  ('applied-mathematics', 'Applied mathematics', 'Mathematical modeling and computation for applied problems.', 'mathematics', 3),
+  ('physics', 'Physics', 'Research on matter, energy, forces, and physical systems.', NULL, 7),
+  ('quantum-physics', 'Quantum physics', 'Quantum mechanics, quantum information, and quantum technologies.', 'physics', 1),
+  ('astrophysics', 'Astrophysics', 'Stars, galaxies, cosmology, and other astronomical phenomena.', 'physics', 2),
+  ('condensed-matter', 'Condensed matter', 'Physical properties of materials and collective phenomena in matter.', 'physics', 3),
+  ('life-sciences', 'Life sciences', 'Research on living systems and their biological processes.', NULL, 8),
+  ('genomics', 'Genomics', 'Genomes, gene regulation, genomic variation, and sequencing analysis.', 'life-sciences', 1),
+  ('neuroscience', 'Neuroscience', 'The nervous system, neural activity, and cognition.', 'life-sciences', 2),
+  ('computational-biology', 'Computational biology', 'Computational analysis and modeling of biological systems.', 'life-sciences', 3),
+  ('health-sciences', 'Health sciences', 'Research on human health, healthcare, and disease.', NULL, 9),
+  ('clinical-research', 'Clinical research', 'Clinical studies, evidence, and evaluation of interventions.', 'health-sciences', 1),
+  ('public-health', 'Public health', 'Population health, epidemiology, and health policy.', 'health-sciences', 2),
+  ('medical-imaging', 'Medical imaging', 'Medical image acquisition, analysis, and interpretation.', 'health-sciences', 3);

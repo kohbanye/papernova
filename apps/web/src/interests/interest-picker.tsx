@@ -1,8 +1,9 @@
-import { interestsSchema, researchAreas } from "@papernova/contract"
+import { interestsSchema, type InterestPreferences } from "@papernova/contract"
 import { useState } from "react"
 
 type InterestPickerProps = {
   initialInterestKeys: string[]
+  researchAreas: InterestPreferences["researchAreas"]
   onCancel?: () => void
   onSave: (interestKeys: string[]) => void
 }
@@ -15,7 +16,12 @@ const choiceClass =
 const primaryButton =
   "rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 
-export const InterestPicker = ({ initialInterestKeys, onCancel, onSave }: InterestPickerProps) => {
+export const InterestPicker = ({
+  initialInterestKeys,
+  researchAreas,
+  onCancel,
+  onSave,
+}: InterestPickerProps) => {
   const [areaKeys, setAreaKeys] = useState(() =>
     researchAreas.filter(({ key }) => initialInterestKeys.includes(key)).map(({ key }) => key),
   )

@@ -24,7 +24,7 @@ export const createInterestRoutes = (
 
   return new Hono<InterestBindings>()
     .get("/me/interests", requireUser, async (c) =>
-      c.json({ interestKeys: await resolve(c.env).getInterestKeys(c.var.userId) }),
+      c.json(await resolve(c.env).getPreferences(c.var.userId)),
     )
     .patch("/me/interests", requireUser, async (c) => {
       if (

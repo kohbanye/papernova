@@ -1,4 +1,5 @@
 import {
+  type AnySQLiteColumn,
   index,
   integer,
   primaryKey,
@@ -104,7 +105,6 @@ export const users = sqliteTable("users", {
   email: text().notNull().unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text(),
-  interestKeys: text("interest_keys", { mode: "json" }).$type<string[]>().notNull().default([]),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 })
@@ -170,3 +170,25 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   count: integer().notNull(),
   lastRequest: integer("last_request").notNull(),
 })
+
+export const interests = sqliteTable("interests", {
+  key: text().primaryKey(),
+  label: text().notNull(),
+  description: text().notNull(),
+  parentKey: text("parent_key").references((): AnySQLiteColumn => interests.key),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: integer({ mode: "boolean" }).notNull().default(true),
+})
+
+export const userInterests = sqliteTable(
+  "user_interests",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    interestKey: text("interest_key")
+      .notNull()
+      .references(() => interests.key),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.interestKey] })],
+)

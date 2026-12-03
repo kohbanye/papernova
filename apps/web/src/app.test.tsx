@@ -62,7 +62,23 @@ it.each([false, true])(
     })
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ interestKeys: [] }))
+      .mockResolvedValueOnce(
+        Response.json({
+          interestKeys: [],
+          researchAreas: [
+            {
+              key: "robotics",
+              label: "Robotics",
+              themes: [{ key: "robot-learning", label: "Robot learning" }],
+            },
+            {
+              key: "nlp",
+              label: "Natural language processing",
+              themes: [{ key: "llm-agents", label: "AI agents" }],
+            },
+          ],
+        }),
+      )
       .mockResolvedValueOnce(Response.json({ interestKeys }))
       .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     vi.stubGlobal("fetch", fetchMock)
