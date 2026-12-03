@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `interest_keys` text DEFAULT '[]' NOT NULL;

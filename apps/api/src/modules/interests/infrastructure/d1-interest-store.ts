@@ -1,4 +1,4 @@
-import { userPreferences } from "@papernova/db"
+import { users } from "@papernova/db"
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import type { InterestStore } from "../application/interests"
@@ -7,18 +7,15 @@ export const createD1InterestStore = (database: D1Database): InterestStore => {
   const db = drizzle(database)
   return {
     getInterestKeys: async (userId) => {
-      const preferences = await db
-        .select({ interestKeys: userPreferences.interestKeys })
-        .from(userPreferences)
-        .where(eq(userPreferences.userId, userId))
+      const user = await db
+        .select({ interestKeys: users.interestKeys })
+        .from(users)
+        .where(eq(users.id, userId))
         .get()
-      return preferences?.interestKeys ?? []
+      return user?.interestKeys ?? []
     },
     saveInterestKeys: async (userId, interestKeys) => {
-      await db.insert(userPreferences).values({ userId, interestKeys }).onConflictDoUpdate({
-        target: userPreferences.userId,
-        set: { interestKeys },
-      })
+      await db.update(users).set({ interestKeys }).where(eq(users.id, userId))
     },
   }
 }

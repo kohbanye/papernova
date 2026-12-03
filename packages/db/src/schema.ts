@@ -104,6 +104,7 @@ export const users = sqliteTable("users", {
   email: text().notNull().unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text(),
+  interestKeys: text("interest_keys", { mode: "json" }).$type<string[]>().notNull().default([]),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 })
@@ -168,11 +169,4 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   key: text().notNull().unique(),
   count: integer().notNull(),
   lastRequest: integer("last_request").notNull(),
-})
-
-export const userPreferences = sqliteTable("user_preferences", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  interestKeys: text("interest_keys", { mode: "json" }).$type<string[]>().notNull(),
 })
