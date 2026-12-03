@@ -28,6 +28,7 @@ it("keeps the loaded papers and cursor when cancelling interest edits", async ()
   const fetchMock = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({ interestKeys: ["robotics"] }))
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     .mockResolvedValueOnce(Response.json({ items: [paper], nextCursor: "page-2" }))
     .mockResolvedValueOnce(
       Response.json({
@@ -40,6 +41,8 @@ it("keeps the loaded papers and cursor when cancelling interest edits", async ()
 
   renderWithQueryClient(<ResearchFeed userId="test-user" />)
 
+  await screen.findByText(/No recommendations yet/)
+  fireEvent.click(screen.getByRole("button", { name: "Latest" }))
   fireEvent.click(await screen.findByRole("button", { name: "Load more" }))
   await screen.findByRole("link", { name: "Second paper" })
   fireEvent.click(screen.getByRole("button", { name: "Edit research interests" }))
@@ -50,6 +53,7 @@ it("keeps the loaded papers and cursor when cancelling interest edits", async ()
   expect(screen.getByRole("button", { name: "Load more" })).toBeDefined()
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
     "/api/me/interests",
+    "/api/feed/for-you",
     "/api/feed/latest",
     "/api/feed/latest?cursor=page-2",
     "/api/interests",
@@ -85,7 +89,7 @@ it("reloads a stale catalog and keeps the parts of the draft that still apply", 
   expect(screen.queryByRole("checkbox", { name: "Robot learning" })).toBeNull()
   fireEvent.click(screen.getByRole("button", { name: "View feed" }))
 
-  await screen.findByText("No papers yet.")
+  await screen.findByText(/No recommendations yet/)
   expect(
     fetchMock.mock.calls
       .filter(([, init]) => init?.method === "PATCH")

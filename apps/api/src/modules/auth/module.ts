@@ -17,7 +17,9 @@ const resolveAuth = (env: WorkerBindings): AuthDependencies | null => {
   return auth ? { handle: auth.handler } : null
 }
 
-export const resolveSessionUserId = async (env: WorkerBindings, headers: Headers) => {
+export type ResolveUserId = (env: WorkerBindings, headers: Headers) => Promise<string | null>
+
+export const resolveSessionUserId: ResolveUserId = async (env, headers) => {
   const auth = resolveBetterAuth(env)
   const session = await auth?.api.getSession({ headers })
   return session?.user.id ?? null

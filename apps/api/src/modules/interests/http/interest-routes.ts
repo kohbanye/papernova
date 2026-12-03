@@ -2,11 +2,10 @@ import { interestsSchema } from "@papernova/contract"
 import { Hono } from "hono"
 import { createMiddleware } from "hono/factory"
 import type { WorkerBindings } from "../../../bindings"
+import type { ResolveUserId } from "../../auth/module"
 import type { InterestUseCases } from "../application/interests"
 
 type InterestBindings = { Bindings: WorkerBindings; Variables: { userId: string } }
-
-export type ResolveUserId = (env: WorkerBindings, headers: Headers) => Promise<string | null>
 
 export const createInterestRoutes = (
   resolve: (env: WorkerBindings) => InterestUseCases,

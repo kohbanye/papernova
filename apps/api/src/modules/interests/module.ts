@@ -1,6 +1,7 @@
 import type { WorkerBindings } from "../../bindings"
 import { createInterestUseCases } from "./application/interests"
-import { createInterestRoutes, type ResolveUserId } from "./http/interest-routes"
+import type { ResolveUserId } from "../auth/module"
+import { createInterestRoutes } from "./http/interest-routes"
 import { createD1InterestStore } from "./infrastructure/d1-interest-store"
 
 const resolveInterests = ({ DB }: WorkerBindings) =>

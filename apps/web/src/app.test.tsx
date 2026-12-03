@@ -36,7 +36,7 @@ it("shows login and never loads Latest for a signed-out visitor", () => {
 })
 
 it.each([false, true])(
-  "opens Latest after onboarding with a theme selected: %s",
+  "opens For You after onboarding with a theme selected: %s",
   async (chooseTheme) => {
     const interestKeys = chooseTheme ? ["robotics", "robot-learning"] : ["robotics"]
     const now = new Date()
@@ -99,7 +99,7 @@ it.each([false, true])(
     }
     fireEvent.click(screen.getByRole("button", { name: "View feed" }))
 
-    await screen.findByText("No papers yet.")
+    await screen.findByText(/No recommendations yet/)
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/me/interests", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
