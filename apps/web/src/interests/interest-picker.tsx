@@ -4,6 +4,7 @@ import { useState } from "react"
 type InterestPickerProps = {
   initialInterestKeys: string[]
   researchAreas: InterestPreferences["researchAreas"]
+  refreshCatalog: () => Promise<InterestPreferences["researchAreas"]>
   onCancel?: () => void
   onSave: (interestKeys: string[]) => void
 }
@@ -19,6 +20,7 @@ const primaryButton =
 export const InterestPicker = ({
   initialInterestKeys,
   researchAreas,
+  refreshCatalog,
   onCancel,
   onSave,
 }: InterestPickerProps) => {
@@ -28,45 +30,80 @@ export const InterestPicker = ({
   const [themeKeys, setThemeKeys] = useState(initialInterestKeys)
   const [step, setStep] = useState<"areas" | "themes">("areas")
   const [saving, setSaving] = useState(false)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [saveIssue, setSaveIssue] = useState<"save" | "refresh" | "review" | null>(null)
 
   const selectedAreas = researchAreas.filter(({ key }) => areaKeys.includes(key))
+
+  const refreshSelection = async () => {
+    try {
+      const catalog = await refreshCatalog()
+      const remainingAreas = catalog.filter(({ key }) => areaKeys.includes(key))
+      const remainingThemes = new Set(
+        remainingAreas.flatMap(({ themes }) => themes.map(({ key }) => key)),
+      )
+      setAreaKeys(remainingAreas.map(({ key }) => key))
+      setThemeKeys((keys) => keys.filter((key) => remainingThemes.has(key)))
+      if (remainingAreas.length === 0) {
+        setStep("areas")
+      }
+      setSaveIssue("review")
+    } catch {
+      setSaveIssue("refresh")
+    }
+  }
+
+  const retryCatalog = async () => {
+    setSaving(true)
+    await refreshSelection()
+    setSaving(false)
+  }
 
   const save = async () => {
     const selectedThemes = selectedAreas.flatMap(({ themes }) =>
       themes.filter(({ key }) => themeKeys.includes(key)).map(({ key }) => key),
     )
     setSaving(true)
-    setSaveFailed(false)
+    setSaveIssue(null)
     try {
       const response = await fetch("/api/me/interests", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ interestKeys: [...areaKeys, ...selectedThemes] }),
       })
+      if (response.status === 400) {
+        await refreshSelection()
+        return
+      }
       if (!response.ok) {
         throw new Error("Could not save interests")
       }
       onSave(interestsSchema.parse(await response.json()).interestKeys)
     } catch {
-      setSaveFailed(true)
+      setSaveIssue("save")
     } finally {
       setSaving(false)
     }
   }
 
+  const catalogEmpty = researchAreas.length === 0
+  const needsRefresh = catalogEmpty || saveIssue === "refresh"
+
   return (
     <section className="mt-10 max-w-xl" aria-labelledby="research-interests">
       <h2 id="research-interests" className="text-2xl font-semibold">
-        {step === "areas" ? "Choose research areas" : "Choose topics to prioritize"}
+        {step === "areas" ? "Choose research areas" : "Choose detailed topics"}
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
         {step === "areas"
           ? "Select at least one area you want to follow."
-          : "Pick any topics you want to see more often, or continue with your research areas."}
+          : "Optionally save detailed topics that match your research interests."}
       </p>
 
-      {step === "areas" ? (
+      {catalogEmpty ? (
+        <p className="mt-4" role="alert">
+          Research areas are currently unavailable.
+        </p>
+      ) : step === "areas" ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {researchAreas.map(({ key, label }) => (
             <label key={key} className={choiceClass}>
@@ -102,7 +139,11 @@ export const InterestPicker = ({
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        {step === "areas" ? (
+        {needsRefresh ? (
+          <button className={primaryButton} type="button" disabled={saving} onClick={retryCatalog}>
+            Reload research areas
+          </button>
+        ) : step === "areas" ? (
           <button
             className={primaryButton}
             type="button"
@@ -121,7 +162,7 @@ export const InterestPicker = ({
               className="text-sm underline"
               disabled={saving}
               onClick={() => {
-                setSaveFailed(false)
+                setSaveIssue(null)
                 setStep("areas")
               }}
             >
@@ -135,9 +176,19 @@ export const InterestPicker = ({
           </button>
         )}
       </div>
-      {saveFailed && (
+      {saveIssue === "save" && (
         <p className="mt-3" role="alert">
           Could not save interests. Try again.
+        </p>
+      )}
+      {saveIssue === "refresh" && (
+        <p className="mt-3" role="alert">
+          Could not reload research areas. Reload them before saving again.
+        </p>
+      )}
+      {saveIssue === "review" && !catalogEmpty && (
+        <p className="mt-3" role="alert">
+          The list of research interests was refreshed. Review your selections before saving.
         </p>
       )}
     </section>

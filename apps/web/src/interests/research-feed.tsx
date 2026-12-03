@@ -3,6 +3,14 @@ import { useEffect, useState } from "react"
 import { LatestFeed } from "../latest-feed"
 import { InterestPicker } from "./interest-picker"
 
+const loadPreferences = async (signal?: AbortSignal) => {
+  const response = await fetch("/api/me/interests", { signal })
+  if (!response.ok) {
+    throw new Error("Could not load interests")
+  }
+  return interestPreferencesSchema.parse(await response.json())
+}
+
 export const ResearchFeed = () => {
   const [preferences, setPreferences] = useState<InterestPreferences | null>(null)
   const [editing, setEditing] = useState(false)
@@ -15,11 +23,7 @@ export const ResearchFeed = () => {
     const controller = new AbortController()
     const load = async () => {
       try {
-        const response = await fetch("/api/me/interests", { signal: controller.signal })
-        if (!response.ok) {
-          throw new Error("Could not load interests")
-        }
-        const interests = interestPreferencesSchema.parse(await response.json())
+        const interests = await loadPreferences(controller.signal)
         if (!controller.signal.aborted) {
           setPreferences(interests)
         }
@@ -49,26 +53,32 @@ export const ResearchFeed = () => {
   }
 
   const { interestKeys, researchAreas } = preferences
-  if (editing || interestKeys.length === 0) {
-    return (
-      <InterestPicker
-        initialInterestKeys={interestKeys}
-        researchAreas={researchAreas}
-        onCancel={interestKeys.length ? () => setEditing(false) : undefined}
-        onSave={(saved) => {
-          setPreferences({ ...preferences, interestKeys: saved })
-          setEditing(false)
-        }}
-      />
-    )
+  const onboarded = interestKeys.length > 0
+  const refreshCatalog = async () => {
+    const refreshed = await loadPreferences()
+    setPreferences((current) => current && { ...current, researchAreas: refreshed.researchAreas })
+    return refreshed.researchAreas
   }
 
   return (
     <>
-      <button type="button" className="mt-6 text-sm underline" onClick={() => setEditing(true)}>
-        Edit research interests
-      </button>
-      <LatestFeed />
+      {editing || !onboarded ? (
+        <InterestPicker
+          initialInterestKeys={interestKeys}
+          researchAreas={researchAreas}
+          refreshCatalog={refreshCatalog}
+          onCancel={onboarded ? () => setEditing(false) : undefined}
+          onSave={(saved) => {
+            setPreferences((current) => current && { ...current, interestKeys: saved })
+            setEditing(false)
+          }}
+        />
+      ) : (
+        <button type="button" className="mt-6 text-sm underline" onClick={() => setEditing(true)}>
+          Edit research interests
+        </button>
+      )}
+      {onboarded && <LatestFeed />}
     </>
   )
 }
