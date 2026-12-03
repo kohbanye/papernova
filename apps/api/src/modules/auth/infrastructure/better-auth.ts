@@ -43,6 +43,18 @@ export const createBetterAuth = ({ database, baseURL, secret, google }: AuthOpti
       accountLinking: { enabled: true, requireLocalEmailVerified: true },
       encryptOAuthTokens: true,
     },
+    user: {
+      validateUserInfo: ({ user, source }) => {
+        if (
+          source.action === "create-user" &&
+          source.method === "oauth" &&
+          source.oauth?.providerId === "google" &&
+          user.emailVerified !== true
+        ) {
+          return { error: "google_email_not_verified" }
+        }
+      },
+    },
     socialProviders: { google },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     rateLimit: { enabled: true, storage: "database" },
