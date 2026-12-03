@@ -1,5 +1,6 @@
 import { storedPaperSchema } from "@papernova/contract"
 import { interestEmbeddings, interests, userInterests } from "@papernova/db"
+import { interestEmbeddingInputSql } from "@papernova/db/interest-embedding-input"
 import { embeddingModel, recommendationWindowMs } from "@papernova/domain/recommendations"
 import { and, eq, isNull, or, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
@@ -37,7 +38,7 @@ export const createD1ForYouReader = (database: D1Database): ForYouReader => {
             and(
               eq(interestEmbeddings.interestKey, interests.key),
               eq(interestEmbeddings.model, embeddingModel),
-              sql`${interestEmbeddings.input} = ${interests.label} || char(10) || ${interests.description}`,
+              sql`${interestEmbeddings.input} = ${interestEmbeddingInputSql}`,
             ),
           )
           .leftJoin(parent, eq(parent.key, interests.parentKey))

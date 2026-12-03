@@ -1,12 +1,11 @@
 import {
   cosineSimilarity,
   type EmbeddedInterest,
-  interestEmbeddingInput,
   recommendationWindowMs,
 } from "@papernova/domain/recommendations"
 
 type CatalogEntry = Omit<EmbeddedInterest, "vector"> & {
-  description: string
+  input: string
   embedding: { input: string; vector: number[] } | null
 }
 type PaperInput = { paperId: string; input: string; vector: number[] | null }
@@ -66,10 +65,7 @@ export const createClassifyRecentPapers =
   async (now: number) => {
     const since = now - recommendationWindowMs
     await store.prune(since)
-    const catalog = (await store.readCatalog()).map((entry) => ({
-      ...entry,
-      input: interestEmbeddingInput(entry.label, entry.description),
-    }))
+    const catalog = await store.readCatalog()
     const pending = catalog.filter(({ input, embedding }) => input !== embedding?.input)
     let generatedInterests = 0
     for (

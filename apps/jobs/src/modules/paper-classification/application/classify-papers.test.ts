@@ -1,4 +1,3 @@
-import { interestEmbeddingInput } from "@papernova/domain/recommendations"
 import { expect, it, vi } from "vitest"
 import { createClassifyRecentPapers, type ClassificationStore } from "./classify-papers"
 
@@ -16,8 +15,8 @@ const setup = (vector: number[] | null) => {
           key: "robotics",
           parentKey: null,
           label: "Robotics",
-          description: "Robot design",
-          embedding: { input: interestEmbeddingInput("Robotics", "Robot design"), vector: [1, 0] },
+          input: "Robotics\nRobot design",
+          embedding: { input: "Robotics\nRobot design", vector: [1, 0] },
         },
       ],
       saveInterestEmbeddings: vi.fn(),

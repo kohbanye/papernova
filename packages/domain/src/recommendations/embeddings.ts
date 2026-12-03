@@ -9,9 +9,6 @@ export type EmbeddedInterest = {
   vector: number[]
 }
 
-export const interestEmbeddingInput = (label: string, description: string) =>
-  `${label}\n${description}`
-
 export const cosineSimilarity = (left: number[], right: number[]) => {
   if (left.length !== right.length) {
     return 0

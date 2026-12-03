@@ -68,6 +68,7 @@ export const ingestionState = sqliteTable("ingestion_state", {
 export const topics = sqliteTable("topics", {
   id: text().primaryKey(),
   name: text().notNull(),
+  description: text(),
 })
 
 export const paperTopics = sqliteTable(
@@ -232,4 +233,17 @@ export const paperInterests = sqliteTable(
     primaryKey({ columns: [table.paperId, table.interestKey] }),
     index("paper_interests_interest_idx").on(table.interestKey, table.paperId),
   ],
+)
+
+export const interestOpenAlexTopics = sqliteTable(
+  "interest_openalex_topics",
+  {
+    interestKey: text("interest_key")
+      .notNull()
+      .references(() => interests.key, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+  },
+  (table) => [primaryKey({ columns: [table.interestKey, table.topicId] })],
 )

@@ -6,6 +6,7 @@ import {
   paperInterests,
   papers,
 } from "@papernova/db"
+import { interestEmbeddingInputSql } from "@papernova/db/interest-embedding-input"
 import { embeddingModel } from "@papernova/domain/recommendations"
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
@@ -29,7 +30,7 @@ export const createD1ClassificationStore = (database: D1Database): Classificatio
           key: interests.key,
           label: interests.label,
           parentKey: interests.parentKey,
-          description: interests.description,
+          input: interestEmbeddingInputSql,
           embedding: { input: interestEmbeddings.input, vector: interestEmbeddings.vector },
         })
         .from(interests)

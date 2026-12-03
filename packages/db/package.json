@@ -12,5 +12,8 @@
   "devDependencies": {
     "drizzle-kit": "^0.31.0"
   },
-  "exports": "./src/schema.ts"
+  "exports": {
+    ".": "./src/schema.ts",
+    "./interest-embedding-input": "./src/interest-embedding-input.ts"
+  }
 }
