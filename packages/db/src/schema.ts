@@ -145,7 +145,7 @@ export const accounts = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [
-    index("accounts_user_idx").on(table.userId),
+    uniqueIndex("accounts_user_provider_idx").on(table.userId, table.providerId),
     uniqueIndex("accounts_provider_account_idx").on(table.providerId, table.accountId),
   ],
 )

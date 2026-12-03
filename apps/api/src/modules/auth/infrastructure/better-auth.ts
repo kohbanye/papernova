@@ -34,8 +34,15 @@ export const createBetterAuth = ({ database, baseURL, secret, google }: AuthOpti
       "/request-password-reset",
       "/reset-password",
       "/verify-password",
+      "/link-social",
+      "/unlink-account",
     ],
-    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    account: {
+      // Verified Google sign-in can complete a user left without an account after a failed write.
+      // The unique user/provider index prevents replacing an existing Google identity.
+      accountLinking: { enabled: true, requireLocalEmailVerified: true },
+      encryptOAuthTokens: true,
+    },
     socialProviders: { google },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     rateLimit: { enabled: true, storage: "database" },

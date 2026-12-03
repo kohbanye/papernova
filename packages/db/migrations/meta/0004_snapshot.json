@@ -100,12 +100,10 @@
         }
       },
       "indexes": {
-        "accounts_user_idx": {
-          "name": "accounts_user_idx",
-          "columns": [
-            "user_id"
-          ],
-          "isUnique": false
+        "accounts_user_provider_idx": {
+          "name": "accounts_user_provider_idx",
+          "columns": ["user_id", "provider_id"],
+          "isUnique": true
         },
         "accounts_provider_account_idx": {
           "name": "accounts_provider_account_idx",
