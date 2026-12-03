@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     "./paper": "./src/paper/entities/paper.ts",
-    "./feed": "./src/feed/value-objects/pagination.ts"
+    "./feed": "./src/feed/value-objects/pagination.ts",
+    "./interests": "./src/interests/topic-selection.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
