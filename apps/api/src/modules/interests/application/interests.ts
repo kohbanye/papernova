@@ -1,30 +1,19 @@
-import { topicSelectionSchema } from "@papernova/domain/interests"
-
-export type Topic = { id: string; name: string }
+import { interestSelectionSchema } from "@papernova/domain/interests"
 
 export type InterestStore = {
-  listTopics: () => Promise<Topic[]>
-  findTopicIds: (topicIds: string[]) => Promise<string[]>
-  getTopicIds: (userId: string) => Promise<string[]>
-  replaceTopicIds: (userId: string, topicIds: string[]) => Promise<void>
+  getInterestKeys: (userId: string) => Promise<string[]>
+  saveInterestKeys: (userId: string, interestKeys: string[]) => Promise<void>
 }
 
 export const createInterestUseCases = (store: InterestStore) => ({
-  listTopics: store.listTopics,
-  getTopicIds: store.getTopicIds,
-  saveTopics: async (userId: string, topicIds: string[]) => {
-    const selection = topicSelectionSchema.safeParse(topicIds)
+  getInterestKeys: store.getInterestKeys,
+  saveInterests: async (userId: string, interestKeys: string[]) => {
+    const selection = interestSelectionSchema.safeParse(interestKeys)
     if (!selection.success) {
-      return { error: "Choose between 1 and 20 distinct topics" }
+      return { error: "Choose at least one research area and themes from the selected areas" }
     }
-
-    const existing = await store.findTopicIds(selection.data)
-    if (existing.length !== selection.data.length) {
-      return { error: "One or more topics are unavailable" }
-    }
-
-    await store.replaceTopicIds(userId, selection.data)
-    return { topicIds: selection.data }
+    await store.saveInterestKeys(userId, selection.data)
+    return { interestKeys: selection.data }
   },
 })
 

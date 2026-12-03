@@ -1,10 +1,10 @@
 import { interestsSchema } from "@papernova/contract"
 import { useEffect, useState } from "react"
 import { LatestFeed } from "../latest-feed"
-import { TopicPicker } from "./topic-picker"
+import { InterestPicker } from "./interest-picker"
 
 export const ResearchFeed = () => {
-  const [topicIds, setTopicIds] = useState<string[] | null>(null)
+  const [interestKeys, setInterestKeys] = useState<string[] | null>(null)
   const [editing, setEditing] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
 
@@ -21,7 +21,7 @@ export const ResearchFeed = () => {
         }
         const interests = interestsSchema.parse(await response.json())
         if (!controller.signal.aborted) {
-          setTopicIds(interests.topicIds)
+          setInterestKeys(interests.interestKeys)
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -44,17 +44,17 @@ export const ResearchFeed = () => {
     )
   }
 
-  if (!topicIds) {
+  if (!interestKeys) {
     return <output className="mt-8 block">Loading interests…</output>
   }
 
-  if (editing || topicIds.length === 0) {
+  if (editing || interestKeys.length === 0) {
     return (
-      <TopicPicker
-        initialTopicIds={topicIds}
-        onCancel={topicIds.length ? () => setEditing(false) : undefined}
+      <InterestPicker
+        initialInterestKeys={interestKeys}
+        onCancel={interestKeys.length ? () => setEditing(false) : undefined}
         onSave={(saved) => {
-          setTopicIds(saved)
+          setInterestKeys(saved)
           setEditing(false)
         }}
       />

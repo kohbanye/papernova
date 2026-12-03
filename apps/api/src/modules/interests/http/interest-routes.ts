@@ -23,9 +23,8 @@ export const createInterestRoutes = (
   })
 
   return new Hono<InterestBindings>()
-    .get("/topics", requireUser, async (c) => c.json({ topics: await resolve(c.env).listTopics() }))
     .get("/me/interests", requireUser, async (c) =>
-      c.json({ topicIds: await resolve(c.env).getTopicIds(c.var.userId) }),
+      c.json({ interestKeys: await resolve(c.env).getInterestKeys(c.var.userId) }),
     )
     .patch("/me/interests", requireUser, async (c) => {
       if (
@@ -35,12 +34,12 @@ export const createInterestRoutes = (
       }
       const body = interestsSchema.safeParse(await c.req.json().catch(() => null))
       if (!body.success) {
-        return c.json({ error: "Invalid topic selection" }, 400)
+        return c.json({ error: "Invalid interest selection" }, 400)
       }
-      const result = await resolve(c.env).saveTopics(c.var.userId, body.data.topicIds)
+      const result = await resolve(c.env).saveInterests(c.var.userId, body.data.interestKeys)
       if (result.error) {
         return c.json({ error: result.error }, 400)
       }
-      return c.json({ topicIds: result.topicIds })
+      return c.json({ interestKeys: result.interestKeys })
     })
 }

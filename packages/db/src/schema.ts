@@ -170,15 +170,9 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   lastRequest: integer("last_request").notNull(),
 })
 
-export const userTopics = sqliteTable(
-  "user_topics",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    topicId: text("topic_id")
-      .notNull()
-      .references(() => topics.id),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.topicId] })],
-)
+export const userPreferences = sqliteTable("user_preferences", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  interestKeys: text("interest_keys", { mode: "json" }).$type<string[]>().notNull(),
+})

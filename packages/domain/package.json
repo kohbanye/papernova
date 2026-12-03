@@ -5,7 +5,7 @@
   "exports": {
     "./paper": "./src/paper/entities/paper.ts",
     "./feed": "./src/feed/value-objects/pagination.ts",
-    "./interests": "./src/interests/topic-selection.ts"
+    "./interests": "./src/interests/research-interests.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

@@ -3,54 +3,57 @@ import { createInterestUseCases } from "../application/interests"
 import { createInterestRoutes } from "./interest-routes"
 
 const setup = (userId: string | null) => {
-  const replaceTopicIds = vi.fn().mockResolvedValue(undefined)
-  const getTopicIds = vi.fn().mockResolvedValue(["T1"])
+  const saveInterestKeys = vi.fn().mockResolvedValue(undefined)
+  const getInterestKeys = vi.fn().mockResolvedValue(["robotics"])
   const useCases = createInterestUseCases({
-    listTopics: async () => [{ id: "T1", name: "Robotics" }],
-    findTopicIds: async (ids) => ids.filter((id) => id === "T1"),
-    getTopicIds,
-    replaceTopicIds,
+    getInterestKeys,
+    saveInterestKeys,
   })
   const app = createInterestRoutes(
     () => useCases,
     async () => userId,
   )
-  const patch = (topicIds: string[]) =>
+  const patch = (interestKeys: string[]) =>
     app.request("/me/interests", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: "another-user", topicIds }),
+      body: JSON.stringify({ userId: "another-user", interestKeys }),
     })
-  return { app, patch, getTopicIds, replaceTopicIds }
+  return { app, patch, getInterestKeys, saveInterestKeys }
 }
 
 it("requires sign-in for interest reads and writes", async () => {
-  const { app, patch, getTopicIds, replaceTopicIds } = setup(null)
+  const { app, patch, getInterestKeys, saveInterestKeys } = setup(null)
 
-  expect((await app.request("/topics")).status).toBe(401)
   expect((await app.request("/me/interests")).status).toBe(401)
-  expect((await patch(["T1"])).status).toBe(401)
-  expect(getTopicIds).not.toHaveBeenCalled()
-  expect(replaceTopicIds).not.toHaveBeenCalled()
+  expect((await patch(["robotics"])).status).toBe(401)
+  expect(getInterestKeys).not.toHaveBeenCalled()
+  expect(saveInterestKeys).not.toHaveBeenCalled()
 })
 
-it("reads and replaces topics for the session user", async () => {
-  const { app, patch, getTopicIds, replaceTopicIds } = setup("session-user")
+it("reads and replaces interests for the session user", async () => {
+  const { app, patch, getInterestKeys, saveInterestKeys } = setup("session-user")
   const response = await app.request("/me/interests")
   expect(response.headers.get("Cache-Control")).toBe("no-store")
-  expect(await response.json()).toEqual({ topicIds: ["T1"] })
-  expect(getTopicIds).toHaveBeenCalledExactlyOnceWith("session-user")
+  expect(await response.json()).toEqual({ interestKeys: ["robotics"] })
+  expect(getInterestKeys).toHaveBeenCalledExactlyOnceWith("session-user")
 
-  expect((await patch(["T1"])).status).toBe(200)
-  expect(replaceTopicIds).toHaveBeenCalledExactlyOnceWith("session-user", ["T1"])
+  expect((await patch(["robotics", "robot-learning"])).status).toBe(200)
+  expect(saveInterestKeys).toHaveBeenCalledExactlyOnceWith("session-user", [
+    "robotics",
+    "robot-learning",
+  ])
 })
 
-it.each([{ ids: [] }, { ids: ["T1", "T1"] }, { ids: ["missing"] }])(
-  "rejects an invalid selection $ids",
-  async ({ ids }) => {
-    const { patch, replaceTopicIds } = setup("session-user")
+it.each([
+  { ids: [] },
+  { ids: ["robotics", "robotics"] },
+  { ids: ["missing"] },
+  { ids: ["robotics", "llm-agents"] },
+  { ids: ["robot-learning"] },
+])("rejects an invalid selection $ids", async ({ ids }) => {
+  const { patch, saveInterestKeys } = setup("session-user")
 
-    expect((await patch(ids)).status).toBe(400)
-    expect(replaceTopicIds).not.toHaveBeenCalled()
-  },
-)
+  expect((await patch(ids)).status).toBe(400)
+  expect(saveInterestKeys).not.toHaveBeenCalled()
+})
