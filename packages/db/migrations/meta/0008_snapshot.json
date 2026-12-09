@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "07ce2f42-2222-4d01-8f1a-2e8a879693d4",
+  "id": "52390f53-d870-45f4-bbc0-17d3da519161",
   "prevId": "62b54076-afe4-460a-9e7d-7daf0f292eb0",
   "tables": {
     "accounts": {
@@ -310,65 +310,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "interest_openalex_topics": {
-      "name": "interest_openalex_topics",
-      "columns": {
-        "interest_key": {
-          "name": "interest_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "topic_id": {
-          "name": "topic_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "interest_openalex_topics_interest_key_interests_key_fk": {
-          "name": "interest_openalex_topics_interest_key_interests_key_fk",
-          "tableFrom": "interest_openalex_topics",
-          "tableTo": "interests",
-          "columnsFrom": [
-            "interest_key"
-          ],
-          "columnsTo": [
-            "key"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "interest_openalex_topics_topic_id_topics_id_fk": {
-          "name": "interest_openalex_topics_topic_id_topics_id_fk",
-          "tableFrom": "interest_openalex_topics",
-          "tableTo": "topics",
-          "columnsFrom": [
-            "topic_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "interest_openalex_topics_interest_key_topic_id_pk": {
-          "columns": [
-            "interest_key",
-            "topic_id"
-          ],
-          "name": "interest_openalex_topics_interest_key_topic_id_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "interests": {
       "name": "interests",
       "columns": {
@@ -656,6 +597,14 @@
           "notNull": false,
           "autoincrement": false
         },
+        "topics": {
+          "name": "topics",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
         "next_check_at": {
           "name": "next_check_at",
           "type": "integer",
@@ -689,81 +638,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "paper_topics": {
-      "name": "paper_topics",
-      "columns": {
-        "paper_id": {
-          "name": "paper_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "topic_id": {
-          "name": "topic_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "score": {
-          "name": "score",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "paper_topics_topic_idx": {
-          "name": "paper_topics_topic_idx",
-          "columns": [
-            "topic_id",
-            "paper_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "paper_topics_paper_id_papers_id_fk": {
-          "name": "paper_topics_paper_id_papers_id_fk",
-          "tableFrom": "paper_topics",
-          "tableTo": "papers",
-          "columnsFrom": [
-            "paper_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "paper_topics_topic_id_topics_id_fk": {
-          "name": "paper_topics_topic_id_topics_id_fk",
-          "tableFrom": "paper_topics",
-          "tableTo": "topics",
-          "columnsFrom": [
-            "topic_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "paper_topics_paper_id_topic_id_pk": {
-          "columns": [
-            "paper_id",
-            "topic_id"
-          ],
-          "name": "paper_topics_paper_id_topic_id_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -994,37 +868,6 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "topics": {
-      "name": "topics",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}

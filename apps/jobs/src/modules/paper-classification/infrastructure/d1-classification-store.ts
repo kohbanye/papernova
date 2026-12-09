@@ -66,11 +66,15 @@ export const createD1ClassificationStore = (database: D1Database): Classificatio
             e.input AS previousInput, e.vector AS previousVector, e.catalog_version AS catalogVersion,
             p.title || COALESCE((
               SELECT char(10) || group_concat(name, ', ') FROM (
-                SELECT t.name FROM paper_topics pt JOIN topics t ON t.id = pt.topic_id
-                WHERE pt.paper_id = p.id ORDER BY pt.score DESC, t.id LIMIT 3
+                SELECT json_extract(topic.value, '$.name') AS name
+                FROM json_each(oa.topics) topic
+                ORDER BY json_extract(topic.value, '$.score') DESC, json_extract(topic.value, '$.id')
+                LIMIT 3
               )
             ), '') AS input
-          FROM papers p LEFT JOIN paper_embeddings e ON e.paper_id = p.id
+          FROM papers p
+          LEFT JOIN paper_openalex oa ON oa.paper_id = p.id
+          LEFT JOIN paper_embeddings e ON e.paper_id = p.id
           WHERE p.published_at BETWEEN ${since} AND ${until}
         )
         SELECT paperId, input,

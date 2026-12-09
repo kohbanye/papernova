@@ -65,29 +65,6 @@ export const ingestionState = sqliteTable("ingestion_state", {
   revision: integer().notNull().default(0),
 })
 
-export const topics = sqliteTable("topics", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  description: text(),
-})
-
-export const paperTopics = sqliteTable(
-  "paper_topics",
-  {
-    paperId: text("paper_id")
-      .notNull()
-      .references(() => papers.id, { onDelete: "cascade" }),
-    topicId: text("topic_id")
-      .notNull()
-      .references(() => topics.id),
-    score: real().notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.paperId, table.topicId] }),
-    index("paper_topics_topic_idx").on(table.topicId, table.paperId),
-  ],
-)
-
 export const paperOpenAlex = sqliteTable(
   "paper_openalex",
   {
@@ -95,6 +72,10 @@ export const paperOpenAlex = sqliteTable(
       .primaryKey()
       .references(() => papers.id, { onDelete: "cascade" }),
     workId: text("work_id"),
+    topics: text({ mode: "json" })
+      .$type<{ id: string; name: string; score: number }[]>()
+      .notNull()
+      .default([]),
     nextCheckAt: integer("next_check_at").notNull(),
   },
   (table) => [index("paper_openalex_work_idx").on(table.workId)],
@@ -233,17 +214,4 @@ export const paperInterests = sqliteTable(
     primaryKey({ columns: [table.paperId, table.interestKey] }),
     index("paper_interests_interest_idx").on(table.interestKey, table.paperId),
   ],
-)
-
-export const interestOpenAlexTopics = sqliteTable(
-  "interest_openalex_topics",
-  {
-    interestKey: text("interest_key")
-      .notNull()
-      .references(() => interests.key, { onDelete: "cascade" }),
-    topicId: text("topic_id")
-      .notNull()
-      .references(() => topics.id),
-  },
-  (table) => [primaryKey({ columns: [table.interestKey, table.topicId] })],
 )
