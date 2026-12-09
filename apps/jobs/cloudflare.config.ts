@@ -16,6 +16,7 @@ export default defineConfig({
       triggers.scheduled({ schedule }),
     ),
     env: {
+      AI: bindings.ai(),
       OPENALEX_API_KEY: bindings.secret(),
       DB: bindings.d1({
         name: "papernova",

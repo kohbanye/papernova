@@ -8,7 +8,12 @@ export const createD1InterestStore = (database: D1Database): InterestStore => {
   return {
     listActiveEntries: () =>
       db
-        .select({ key: interests.key, label: interests.label, parentKey: interests.parentKey })
+        .select({
+          id: interests.id,
+          key: interests.key,
+          label: interests.label,
+          parentId: interests.parentId,
+        })
         .from(interests)
         .where(eq(interests.active, true))
         .orderBy(interests.sortOrder, interests.key)
@@ -16,18 +21,19 @@ export const createD1InterestStore = (database: D1Database): InterestStore => {
     getInterestKeys: async (userId) =>
       (
         await db
-          .select({ interestKey: userInterests.interestKey })
+          .select({ interestKey: interests.key })
           .from(userInterests)
+          .innerJoin(interests, eq(interests.id, userInterests.interestId))
           .where(eq(userInterests.userId, userId))
-          .orderBy(userInterests.interestKey)
+          .orderBy(interests.key)
           .all()
       ).map(({ interestKey }) => interestKey),
     saveInterestKeys: async (userId, interestKeys) => {
       await db.batch([
         db.delete(userInterests).where(eq(userInterests.userId, userId)),
-        db
-          .insert(userInterests)
-          .select(sql`select ${userId}, value from json_each(${JSON.stringify(interestKeys)})`),
+        db.insert(userInterests)
+          .select(sql`select ${userId}, (select i.id from interests i where i.key = requested.value)
+            from json_each(${JSON.stringify(interestKeys)}) requested`),
       ])
     },
   }

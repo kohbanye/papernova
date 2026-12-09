@@ -50,6 +50,27 @@
       "when": 1796280109773,
       "tag": "0006_seed_interest_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796284138522,
+      "tag": "0007_rare_magneto",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796796795657,
+      "tag": "0008_consolidate_openalex_topics",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796797857942,
+      "tag": "0009_use_interest_ids",
+      "breakpoints": true
     }
   ]
 }

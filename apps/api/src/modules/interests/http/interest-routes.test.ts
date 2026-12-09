@@ -6,11 +6,11 @@ const setup = (userId: string | null) => {
   const saveInterestKeys = vi.fn().mockResolvedValue(undefined)
   const getInterestKeys = vi.fn().mockResolvedValue(["robotics"])
   const listActiveEntries = vi.fn().mockResolvedValue([
-    { key: "robotics", label: "Robotics", parentKey: null },
-    { key: "robot-learning", label: "Robot learning", parentKey: "robotics" },
-    { key: "nlp", label: "Natural language processing", parentKey: null },
-    { key: "llm-agents", label: "AI agents", parentKey: "nlp" },
-    { key: "retired-theme", label: "Retired theme", parentKey: "retired-area" },
+    { id: 1, key: "robotics", label: "Robotics", parentId: null },
+    { id: 2, key: "robot-learning", label: "Robot learning", parentId: 1 },
+    { id: 3, key: "nlp", label: "Natural language processing", parentId: null },
+    { id: 4, key: "llm-agents", label: "AI agents", parentId: 3 },
+    { id: 5, key: "retired-theme", label: "Retired theme", parentId: 6 },
   ])
   const useCases = createInterestUseCases({
     listActiveEntries,

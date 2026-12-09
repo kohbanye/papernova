@@ -4,7 +4,7 @@ import { createFeedModule } from "./modules/feed/module"
 import { createInterestModule } from "./modules/interests/module"
 
 export default createApp({
-  feed: createFeedModule(),
+  feed: createFeedModule(resolveSessionUserId),
   auth: createAuthModule(),
   interests: createInterestModule(resolveSessionUserId),
 })

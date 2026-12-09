@@ -1,4 +1,4 @@
-import { paperIdentifiers, paperOpenAlex, papers, paperTopics, topics } from "@papernova/db"
+import { paperIdentifiers, paperOpenAlex, papers } from "@papernova/db"
 import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 import type { Candidate, PaperEnrichment, PaperLookup } from "../application/enrich-papers"
@@ -47,36 +47,20 @@ export const createD1EnrichmentStore = (database: D1Database) => {
     enrichment: PaperEnrichment | null,
     nextCheckAt: number,
   ) => {
-    const state = db
+    await db
       .insert(paperOpenAlex)
-      .values({ paperId, workId: enrichment?.workId ?? null, nextCheckAt })
+      .values({
+        paperId,
+        workId: enrichment?.workId ?? null,
+        nextCheckAt,
+        topics: enrichment?.topics ?? [],
+      })
       .onConflictDoUpdate({
         target: paperOpenAlex.paperId,
-        set: enrichment ? { workId: enrichment.workId, nextCheckAt } : { nextCheckAt },
+        set: enrichment
+          ? { workId: enrichment.workId, topics: enrichment.topics, nextCheckAt }
+          : { nextCheckAt },
       })
-
-    if (!enrichment) {
-      await state
-      return
-    }
-
-    const removeOldTopics = db.delete(paperTopics).where(eq(paperTopics.paperId, paperId))
-    if (!enrichment.topics.length) {
-      await db.batch([removeOldTopics, state])
-      return
-    }
-
-    await db.batch([
-      db
-        .insert(topics)
-        .values(enrichment.topics.map(({ id, name }) => ({ id, name })))
-        .onConflictDoUpdate({ target: topics.id, set: { name: sql`excluded.name` } }),
-      removeOldTopics,
-      db
-        .insert(paperTopics)
-        .values(enrichment.topics.map(({ id, score }) => ({ paperId, topicId: id, score }))),
-      state,
-    ])
   }
 
   return { listCandidates, saveEnrichment }
