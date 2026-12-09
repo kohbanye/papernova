@@ -64,6 +64,13 @@
       "when": 1796796795657,
       "tag": "0008_consolidate_openalex_topics",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796797857942,
+      "tag": "0009_use_interest_ids",
+      "breakpoints": true
     }
   ]
 }

@@ -27,42 +27,40 @@ export const createD1ForYouReader = (database: D1Database): ForYouReader => {
       const [catalog, selections] = await Promise.all([
         db
           .select({
+            id: interests.id,
             key: interests.key,
             label: interests.label,
-            parentKey: interests.parentKey,
+            parentId: interests.parentId,
             vector: interestEmbeddings.vector,
           })
           .from(interests)
           .innerJoin(
             interestEmbeddings,
             and(
-              eq(interestEmbeddings.interestKey, interests.key),
+              eq(interestEmbeddings.interestId, interests.id),
               eq(interestEmbeddings.model, embeddingModel),
               sql`${interestEmbeddings.input} = ${interestEmbeddingInputSql}`,
             ),
           )
-          .leftJoin(parent, eq(parent.key, interests.parentKey))
+          .leftJoin(parent, eq(parent.id, interests.parentId))
           .where(
             and(
               eq(interests.active, true),
-              or(
-                isNull(interests.parentKey),
-                and(eq(parent.active, true), isNull(parent.parentKey)),
-              ),
+              or(isNull(interests.parentId), and(eq(parent.active, true), isNull(parent.parentId))),
             ),
           )
           .orderBy(interests.key),
         db
-          .select({ key: userInterests.interestKey })
+          .select({ id: userInterests.interestId })
           .from(userInterests)
           .where(eq(userInterests.userId, userId)),
       ])
-      return { catalog, selectedKeys: selections.map(({ key }) => key) }
+      return { catalog, selectedIds: selections.map(({ id }) => id) }
     },
     readPapers: async ({ matches, limit, since, asOf, after }) => {
       const rows = await db.all<RankedRow>(sql`
         WITH related AS (
-          SELECT json_extract(value, '$.key') AS interest_key,
+          SELECT json_extract(value, '$.interestId') AS interest_id,
             json_extract(value, '$.selectedKey') AS selectedKey,
             json_extract(value, '$.label') AS label,
             json_extract(value, '$.similarity') AS similarity
@@ -73,9 +71,9 @@ export const createD1ForYouReader = (database: D1Database): ForYouReader => {
             p.publication_type AS publicationType, p.source_url AS sourceUrl,
             r.selectedKey, r.label,
             CAST(round(800 * r.similarity + 200.0 * (p.published_at - ${since}) / ${recommendationWindowMs}) AS INTEGER) AS score,
-            row_number() OVER (PARTITION BY p.id ORDER BY r.similarity DESC, r.selectedKey, r.interest_key) AS match_order
+            row_number() OVER (PARTITION BY p.id ORDER BY r.similarity DESC, r.selectedKey, r.interest_id) AS match_order
           FROM related r
-          JOIN paper_interests pi ON pi.interest_key = r.interest_key
+          JOIN paper_interests pi ON pi.interest_id = r.interest_id
           JOIN paper_embeddings pe ON pe.paper_id = pi.paper_id
           JOIN papers p ON p.id = pi.paper_id
           WHERE p.published_at BETWEEN ${since} AND ${asOf}

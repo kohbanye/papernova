@@ -8,16 +8,17 @@ it("uses nearby interests without requiring a matching key", async () => {
     {
       readPapers,
       readInterests: async () => ({
-        selectedKeys: ["robot-learning"],
+        selectedIds: [1],
         catalog: [
-          { key: "robot-learning", label: "Robot learning", parentKey: null, vector: [1, 0] },
+          { id: 1, key: "robot-learning", label: "Robot learning", parentId: null, vector: [1, 0] },
           {
+            id: 2,
             key: "reinforcement-learning",
             label: "Reinforcement learning",
-            parentKey: null,
+            parentId: null,
             vector: [0.8, 0.6],
           },
-          { key: "astrophysics", label: "Astrophysics", parentKey: null, vector: [0, 1] },
+          { id: 3, key: "astrophysics", label: "Astrophysics", parentId: null, vector: [0, 1] },
         ],
       }),
     },
@@ -32,13 +33,13 @@ it("uses nearby interests without requiring a matching key", async () => {
       limit: 6,
       matches: [
         {
-          key: "robot-learning",
+          interestId: 1,
           selectedKey: "robot-learning",
           label: "Robot learning",
           similarity: 1,
         },
         {
-          key: "reinforcement-learning",
+          interestId: 2,
           selectedKey: "robot-learning",
           label: "Robot learning",
           similarity: 0.8,

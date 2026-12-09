@@ -3,9 +3,10 @@ export const embeddingDimensions = 384
 export const recommendationWindowMs = 30 * 24 * 60 * 60 * 1000
 
 export type EmbeddedInterest = {
+  id: number
   key: string
   label: string
-  parentKey: string | null
+  parentId: number | null
   vector: number[]
 }
 

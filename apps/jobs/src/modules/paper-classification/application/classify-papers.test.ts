@@ -12,8 +12,9 @@ const setup = (vector: number[] | null) => {
     store: {
       readCatalog: async () => [
         {
+          id: 1,
           key: "robotics",
-          parentKey: null,
+          parentId: null,
           label: "Robotics",
           input: "Robotics\nRobot design",
           embedding: { input: "Robotics\nRobot design", vector: [1, 0] },
@@ -40,7 +41,7 @@ it("generates paper vectors and records classifications together", async () => {
       catalogVersion: "catalog-version",
       classifiedAt: 100,
     },
-    [expect.objectContaining({ interestKey: "robotics", score: 1 })],
+    [expect.objectContaining({ interestId: 1, score: 1 })],
   )
 })
 

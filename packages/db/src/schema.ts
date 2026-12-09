@@ -154,10 +154,11 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
 })
 
 export const interests = sqliteTable("interests", {
-  key: text().primaryKey(),
+  id: integer().primaryKey({ autoIncrement: true }),
+  key: text().notNull().unique(),
   label: text().notNull(),
   description: text().notNull(),
-  parentKey: text("parent_key").references((): AnySQLiteColumn => interests.key),
+  parentId: integer("parent_id").references((): AnySQLiteColumn => interests.id),
   sortOrder: integer("sort_order").notNull().default(0),
   active: integer({ mode: "boolean" }).notNull().default(true),
 })
@@ -168,24 +169,24 @@ export const userInterests = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    interestKey: text("interest_key")
+    interestId: integer("interest_id")
       .notNull()
-      .references(() => interests.key),
+      .references(() => interests.id),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.interestKey] })],
+  (table) => [primaryKey({ columns: [table.userId, table.interestId] })],
 )
 
 export const interestEmbeddings = sqliteTable(
   "interest_embeddings",
   {
-    interestKey: text("interest_key")
+    interestId: integer("interest_id")
       .notNull()
-      .references(() => interests.key, { onDelete: "cascade" }),
+      .references(() => interests.id, { onDelete: "cascade" }),
     model: text().notNull(),
     input: text().notNull(),
     vector: text({ mode: "json" }).$type<number[]>().notNull(),
   },
-  (table) => [primaryKey({ columns: [table.interestKey, table.model] })],
+  (table) => [primaryKey({ columns: [table.interestId, table.model] })],
 )
 
 export const paperEmbeddings = sqliteTable("paper_embeddings", {
@@ -205,13 +206,13 @@ export const paperInterests = sqliteTable(
     paperId: text("paper_id")
       .notNull()
       .references(() => paperEmbeddings.paperId, { onDelete: "cascade" }),
-    interestKey: text("interest_key")
+    interestId: integer("interest_id")
       .notNull()
-      .references(() => interests.key),
+      .references(() => interests.id),
     score: real().notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.paperId, table.interestKey] }),
-    index("paper_interests_interest_idx").on(table.interestKey, table.paperId),
+    primaryKey({ columns: [table.paperId, table.interestId] }),
+    index("paper_interests_interest_idx").on(table.interestId, table.paperId),
   ],
 )

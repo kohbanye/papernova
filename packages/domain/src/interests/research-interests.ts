@@ -8,21 +8,21 @@ export const researchAreaSchema = researchOptionSchema.extend({
 
 type ResearchOption = z.infer<typeof researchOptionSchema>
 export type ResearchArea = z.infer<typeof researchAreaSchema>
-export type CatalogEntry = ResearchOption & { parentKey: string | null }
+export type CatalogEntry = ResearchOption & { id: number; parentId: number | null }
 
 export const groupResearchAreas = (entries: CatalogEntry[]): ResearchArea[] => {
-  const themesByParent = new Map<string, ResearchOption[]>()
-  for (const { key, label, parentKey } of entries) {
-    if (parentKey !== null) {
-      const themes = themesByParent.get(parentKey) ?? []
+  const themesByParent = new Map<number, ResearchOption[]>()
+  for (const { key, label, parentId } of entries) {
+    if (parentId !== null) {
+      const themes = themesByParent.get(parentId) ?? []
       themes.push({ key, label })
-      themesByParent.set(parentKey, themes)
+      themesByParent.set(parentId, themes)
     }
   }
 
   return entries
-    .filter(({ parentKey }) => parentKey === null)
-    .map(({ key, label }) => ({ key, label, themes: themesByParent.get(key) ?? [] }))
+    .filter(({ parentId }) => parentId === null)
+    .map(({ id, key, label }) => ({ key, label, themes: themesByParent.get(id) ?? [] }))
 }
 
 export const createInterestSelectionSchema = (areas: ResearchArea[]) =>

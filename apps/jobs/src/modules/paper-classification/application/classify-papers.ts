@@ -9,8 +9,8 @@ type CatalogEntry = Omit<EmbeddedInterest, "vector"> & {
   embedding: { input: string; vector: number[] } | null
 }
 type PaperInput = { paperId: string; input: string; vector: number[] | null }
-type GeneratedInterest = { interestKey: string; input: string; vector: number[] }
-type Assignment = { interestKey: string; score: number }
+type GeneratedInterest = { interestId: number; input: string; vector: number[] }
+type Assignment = { interestId: number; score: number }
 
 export type ClassificationStore = {
   readCatalog: () => Promise<CatalogEntry[]>
@@ -44,19 +44,19 @@ const classificationThreshold = 0.5
 
 const classify = (vector: number[], interests: EmbeddedInterest[]): Assignment[] => {
   const ranked = interests
-    .map(({ key, parentKey, vector: target }) => ({
-      interestKey: key,
-      parentKey,
+    .map(({ id, parentId, vector: target }) => ({
+      interestId: id,
+      parentId,
       score: cosineSimilarity(vector, target),
     }))
     .filter(({ score }) => score >= classificationThreshold)
     // oxlint-disable-next-line unicorn/no-array-sort -- Only the freshly built result is sorted.
     .sort((left, right) => right.score - left.score)
-  const area = ranked.find(({ parentKey }) => parentKey === null)
+  const area = ranked.find(({ parentId }) => parentId === null)
   if (!area) {
     return []
   }
-  const theme = ranked.find(({ parentKey }) => parentKey === area.interestKey)
+  const theme = ranked.find(({ parentId }) => parentId === area.interestId)
   return theme ? [area, theme] : [area]
 }
 
@@ -81,7 +81,7 @@ export const createClassifyRecentPapers =
           throw new Error("Missing interest embedding")
         }
         item.embedding = { input: item.input, vector }
-        return { interestKey: item.key, input: item.input, vector }
+        return { interestId: item.id, input: item.input, vector }
       })
       await store.saveInterestEmbeddings(generated)
       generatedInterests += generated.length
@@ -90,8 +90,8 @@ export const createClassifyRecentPapers =
       return { generatedInterests, classifiedPapers: 0 }
     }
 
-    const embedded = catalog.flatMap(({ key, label, parentKey, embedding }) =>
-      embedding ? [{ key, label, parentKey, vector: embedding.vector }] : [],
+    const embedded = catalog.flatMap(({ id, key, label, parentId, embedding }) =>
+      embedding ? [{ id, key, label, parentId, vector: embedding.vector }] : [],
     )
     if (!embedded.length) {
       return { generatedInterests, classifiedPapers: 0 }
@@ -99,7 +99,7 @@ export const createClassifyRecentPapers =
     const catalogVersion = await fingerprint(
       JSON.stringify([
         classificationVersion,
-        catalog.map(({ key, parentKey, embedding }) => [key, parentKey, embedding?.input]),
+        catalog.map(({ id, parentId, embedding }) => [id, parentId, embedding?.input]),
       ]),
     )
     const papers = await store.readPending({ since, until: now, catalogVersion })

@@ -18,44 +18,45 @@ export const createD1ClassificationStore = (database: D1Database): Classificatio
   const db = drizzle(database)
   const parents = db.$with("active_interest_parents").as(
     db
-      .select({ key: interests.key })
+      .select({ id: interests.id })
       .from(interests)
-      .where(and(eq(interests.active, true), isNull(interests.parentKey))),
+      .where(and(eq(interests.active, true), isNull(interests.parentId))),
   )
   return {
     readCatalog: () =>
       db
         .with(parents)
         .select({
+          id: interests.id,
           key: interests.key,
           label: interests.label,
-          parentKey: interests.parentKey,
+          parentId: interests.parentId,
           input: interestEmbeddingInputSql,
           embedding: { input: interestEmbeddings.input, vector: interestEmbeddings.vector },
         })
         .from(interests)
-        .leftJoin(parents, eq(parents.key, interests.parentKey))
+        .leftJoin(parents, eq(parents.id, interests.parentId))
         .leftJoin(
           interestEmbeddings,
           and(
-            eq(interestEmbeddings.interestKey, interests.key),
+            eq(interestEmbeddings.interestId, interests.id),
             eq(interestEmbeddings.model, embeddingModel),
           ),
         )
         .where(
           and(
             eq(interests.active, true),
-            or(isNull(interests.parentKey), sql`${parents.key} is not null`),
+            or(isNull(interests.parentId), sql`${parents.id} is not null`),
           ),
         )
-        .orderBy(asc(interests.key))
+        .orderBy(asc(interests.id))
         .all(),
     saveInterestEmbeddings: async (entries) => {
       await db
         .insert(interestEmbeddings)
         .values(entries.map((entry) => ({ ...entry, model: embeddingModel })))
         .onConflictDoUpdate({
-          target: [interestEmbeddings.interestKey, interestEmbeddings.model],
+          target: [interestEmbeddings.interestId, interestEmbeddings.model],
           set: { input: sql`excluded.input`, vector: sql`excluded.vector` },
         })
     },
@@ -107,9 +108,9 @@ export const createD1ClassificationStore = (database: D1Database): Classificatio
         updateEmbedding,
         removeLabels,
         db.insert(paperInterests).values(
-          assignments.map(({ interestKey, score }) => ({
+          assignments.map(({ interestId, score }) => ({
             paperId: paper.paperId,
-            interestKey,
+            interestId,
             score,
           })),
         ),

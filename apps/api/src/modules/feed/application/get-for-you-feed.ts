@@ -10,7 +10,7 @@ export type ForYouPosition = Pick<PaperPosition, "id" | "publishedAt"> & {
   score: number
   asOf: number
 }
-type InterestMatch = { key: string; selectedKey: string; label: string; similarity: number }
+type InterestMatch = { interestId: number; selectedKey: string; label: string; similarity: number }
 
 export type RecommendedPaper = Paper & {
   score: number
@@ -18,9 +18,7 @@ export type RecommendedPaper = Paper & {
 }
 
 export type ForYouReader = {
-  readInterests: (
-    userId: string,
-  ) => Promise<{ catalog: EmbeddedInterest[]; selectedKeys: string[] }>
+  readInterests: (userId: string) => Promise<{ catalog: EmbeddedInterest[]; selectedIds: number[] }>
   readPapers: (query: {
     matches: InterestMatch[]
     limit: number
@@ -44,24 +42,24 @@ export const createGetForYouFeed =
     limit: FeedPageSize
     after?: ForYouPosition
   }) => {
-    const { catalog, selectedKeys } = await reader.readInterests(userId)
-    const selected = new Set(selectedKeys)
-    const matches = new Map<string, InterestMatch>()
-    for (const source of catalog.filter(({ key }) => selected.has(key))) {
+    const { catalog, selectedIds } = await reader.readInterests(userId)
+    const selected = new Set(selectedIds)
+    const matches = new Map<number, InterestMatch>()
+    for (const source of catalog.filter(({ id }) => selected.has(id))) {
       const related = catalog
-        .map(({ key, vector }) => ({
-          key,
+        .map(({ id, vector }) => ({
+          interestId: id,
           selectedKey: source.key,
           label: source.label,
-          similarity: key === source.key ? 1 : cosineSimilarity(source.vector, vector),
+          similarity: id === source.id ? 1 : cosineSimilarity(source.vector, vector),
         }))
         .filter(({ similarity }) => similarity >= minimumSimilarity)
         // oxlint-disable-next-line unicorn/no-array-sort -- Only the freshly built result is sorted.
         .sort((left, right) => right.similarity - left.similarity)
         .slice(0, relatedInterestLimit)
       for (const match of related) {
-        if (match.similarity > (matches.get(match.key)?.similarity ?? 0)) {
-          matches.set(match.key, match)
+        if (match.similarity > (matches.get(match.interestId)?.similarity ?? 0)) {
+          matches.set(match.interestId, match)
         }
       }
     }
